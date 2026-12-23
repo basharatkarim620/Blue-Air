@@ -12,7 +12,7 @@ real Hub, Session, Brain and safety gate in this process. The speech-to-text,
 the planner (fake:scripted) and the decider (fake) are stand-ins with fixed,
 seeded latencies, and the client is a simulated FixtureApp (a search
 field, a Search button and a result label, rendered with PIL), so every number
-is a property of Freefall's own pipeline under those stated latencies, not of
+is a property of Blue Air's own pipeline under those stated latencies, not of
 any model or Mac.
 
 Clocks, all on the client, measured from the end of speech (the last voiced
@@ -610,7 +610,7 @@ async def _run_all(args) -> dict:
 
     for k in [k for k in os.environ if k.endswith("_API_KEY")]:
         del os.environ[k]  # nothing in this process can call a model
-    scratch = Path(args.scratch).resolve()  # absolute: Freefall trusts only an absolute Codex path
+    scratch = Path(args.scratch).resolve()  # absolute: Blue Air trusts only an absolute Codex path
     runs_dir = scratch / f"speed-{args.label}"
     shutil.rmtree(runs_dir, ignore_errors=True)
     scratch.mkdir(parents=True, exist_ok=True)
@@ -652,11 +652,11 @@ async def _run_all(args) -> dict:
                 jitter = lambda: rng.uniform(1 - args.jitter, 1 + args.jitter)  # noqa: E731
                 stt_holder["stt"] = BenchSTT(sc.transcript, args.stt_ms * jitter() / 1000)
                 os.environ.update(
-                    FREEFALL_FAKE_SCRIPT_FILE=str(script),
-                    FREEFALL_FAKE_TTFT_MS=str(args.ttft_ms * jitter()),
-                    FREEFALL_FAKE_CHUNK_MS="10",
-                    FREEFALL_FAKE_DECIDE_MS=str(args.decide_ms),
-                    FREEFALL_FAKE_ANSWERS=json.dumps({"step_done": 0.95, "risk": 0, "needs_replan": 0.05}),
+                    BLUEAIR_FAKE_SCRIPT_FILE=str(script),
+                    BLUEAIR_FAKE_TTFT_MS=str(args.ttft_ms * jitter()),
+                    BLUEAIR_FAKE_CHUNK_MS="10",
+                    BLUEAIR_FAKE_DECIDE_MS=str(args.decide_ms),
+                    BLUEAIR_FAKE_ANSWERS=json.dumps({"step_done": 0.95, "risk": 0, "needs_replan": 0.05}),
                 )
                 pcm = mix_noise(pcm_clean, rng)
                 before = set(runs_dir.glob("*.jsonl")) if runs_dir.exists() else set()
@@ -760,7 +760,7 @@ def run_label(args: dict) -> dict:
         "stub_delay_ms": 0.0 if codex else float(args["ttft_ms"]),
         "stub_decider_ms": float(args["decide_ms"]),
         "stub_stt_ms": float(args["stt_ms"]),
-        "measures": "Freefall's own overhead with stand-in speech to text, model and safety decider at the "
+        "measures": "Blue Air's own overhead with stand-in speech to text, model and safety decider at the "
         "stated delays, not the speed of any model",
     }
 
@@ -814,9 +814,9 @@ def main() -> int:
     args = ap.parse_args()
     if not args.endpoint == "vad" and not args.endpoint.startswith("release:"):
         ap.error("--endpoint is vad or release:MS")
-    import freefall
+    import blueair
 
-    print(f"brain from {Path(freefall.__file__).parent}")
+    print(f"brain from {Path(blueair.__file__).parent}")
     Path(args.scratch).mkdir(parents=True, exist_ok=True)
     saved = {k: v for k, v in vars(args).items() if k != "scratch"}  # no local paths in shared results
     if args.replay:
@@ -844,7 +844,7 @@ def main() -> int:
     )
     out = Path(args.scratch) / f"speed-result-{args.label}.json"
     out.write_text(json.dumps(result_file(saved, results), indent=1))
-    print("\nSimulator run with a stub model: Freefall's own overhead, not model speed.")
+    print("\nSimulator run with a stub model: Blue Air's own overhead, not model speed.")
     print(summary)
     print(table(results))
     return 0

@@ -99,7 +99,7 @@ def test_the_app_uses_the_same_static_defaults_and_hints():
 
 def test_the_app_bundle_carries_the_picks_file():
     bundle = (ROOT / "app/scripts/bundle.sh").read_text()
-    assert "../src/freefall/model_picks.json" in bundle
+    assert "../src/blueair/model_picks.json" in bundle
 
 
 @pytest.fixture
@@ -121,7 +121,7 @@ def no_keys(monkeypatch):
         "DEEPSEEK_API_KEY",
         "CLAUDE_API_KEY",
         "AI_GATEWAY_API_KEY",
-        "FREEFALL_PROVIDER",
+        "BLUEAIR_PROVIDER",
         "FREEFALL_PROVIDER",
     ):
         monkeypatch.delenv(name, raising=False)

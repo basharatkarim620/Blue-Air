@@ -146,7 +146,26 @@ _STOP_WORDS = {
     "отмена",
 }
 _STOP_WORDS = {_norm(w) for w in _STOP_WORDS}
-_POLITE = r"hey|ok|okay|please|blue air|blueair|freefall|kripya|zara|bhai|yaar|कृपया|ज़रा|s'il te plait|por favor|bitte|من فضلك"
+_POLITE_WORDS = (
+    "hey",
+    "ok",
+    "okay",
+    "please",
+    "blue air",
+    "blueair",
+    "freefall",
+    "kripya",
+    "zara",
+    "bhai",
+    "yaar",
+    "कृपया",
+    "ज़रा",
+    "s'il te plait",
+    "por favor",
+    "bitte",
+    "من فضلك",
+)
+_POLITE = "|".join(r"\s+".join(re.escape(part) for part in _norm(w).split()) for w in _POLITE_WORDS)
 _LEAD = re.compile(rf"^(?:(?:{_POLITE})\s+)+")
 _TRAIL = re.compile(rf"(?:\s+(?:{_POLITE}))+$")
 

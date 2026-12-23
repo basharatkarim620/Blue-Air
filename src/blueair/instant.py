@@ -46,12 +46,12 @@ MAX_PAGES = 10
 # Words that make a phrase a task for the model rather than an instant command.
 _TASKY = re.compile(
     r"\b(and|then|in|into|on|onto|to|with|for|from|at|about|after|before|until|so|that|which|if|aur|phir)\b"
-    r"|(?:^|\s)(?:ke\s+baad|और|फिर)(?=\s|$)"
+    r"|\bke\s+baad\b|(?<!\S)(?:और|फिर)(?=\s|$|[,.;:!?।])"
     r"|[,;:!?।]",
     re.I,
 )
 _MULTI_CLAUSE = re.compile(
-    r"(?:^|\s)(?:aur|phir|ke\s+baad|और|फिर)(?=\s|$|[.,!?।])",
+    r"\b(?:aur|phir)\b|\bke\s+baad\b|(?<!\S)(?:और|फिर)(?=\s|$|[.,!?।])",
     re.I,
 )
 _ARTICLE = re.compile(r"^(a|an|the|my|some|this|that|new)\b", re.I)
@@ -208,7 +208,7 @@ def _is_open_name(name: str) -> bool:
 
 
 _HI_OPEN = re.compile(
-    r"^(.+?)\s+(?:kholo|khol\s+do|open\s+kar(?:o|do)?|chalu\s+kar(?:o|do)?|खोलो|चालू\s+कर(?:ो|दो)?)$",
+    r"\s(?:kholo|khol\s+do|open\s+kar(?:o|do)?|chalu\s+kar(?:o|do)?|खोलो|चालू\s+कर(?:ो|दो)?)$",
     re.I,
 )
 
@@ -273,10 +273,10 @@ def match(
     if not any(q in request for q in "\"'“”‘«»") and _MULTI_CLAUSE.search(request):
         return None
     match_open = re.fullmatch(r"(?:open|kholo|खोलो)\s+(.+)", request, re.I)
-    if match_open is None and (hi_link := _HI_OPEN.fullmatch(request)) is not None:
-        candidate = hi_link.group(1).strip()
-        if candidate.lower() not in {"naya tab", "नया टैब", "tab", "window"} and not any(c.isspace() for c in candidate):
-            match_open = hi_link
+    if match_open is None and (hi_link := _HI_OPEN.search(request)) is not None:
+        candidate = request[: hi_link.start()].strip()
+        if candidate and candidate.lower() not in {"naya tab", "नया टैब", "tab", "window"} and not any(c.isspace() for c in candidate):
+            match_open = ("hi", candidate)
     if match_open is not None:
         rest = match_open[1]
         quoted = _quoted(rest)
@@ -344,8 +344,8 @@ def match(
     open_target = ""
     if verb in {"open", "kholo", "खोलो"} and rest:
         open_target = rest
-    elif (hi_open := _HI_OPEN.match(s)) is not None:
-        open_target = hi_open.group(1).strip()
+    elif (hi_open := _HI_OPEN.search(s)) is not None:
+        open_target = s[: hi_open.start()].strip()
 
     if open_target:
         name = re.sub(r"^(the|my|mera|meri)\s+", "", open_target, flags=re.I).strip()

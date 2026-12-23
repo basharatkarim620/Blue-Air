@@ -117,7 +117,7 @@ make_app() {
   if [ "$name" = Freefall ]; then
     # The benchmark's model picks (best overall, best value, best local per
     # provider), read by the app for its defaults and the Models page.
-    cp ../src/freefall/model_picks.json "$app/Contents/Resources/model_picks.json"
+    cp ../src/blueair/model_picks.json "$app/Contents/Resources/model_picks.json"
   fi
   printf 'APPL????' > "$app/Contents/PkgInfo"
   if [ -n "$SIGN_ID" ]; then

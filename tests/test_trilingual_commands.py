@@ -51,7 +51,6 @@ def test_trilingual_instant_open_and_type(phrase: str, expected_kind: str, expec
 @pytest.mark.parametrize(
     ("phrase", "expected_keys"),
     [
-        ("next tab", ("control", "tab")),
         ("naya tab kholo", ("control", "t")),
         ("नया टैब खोलो", ("control", "t")),
         ("peeche jao", ("alt", "left")),
@@ -82,6 +81,7 @@ def test_trilingual_browser_shortcuts_require_browser_context(
 @pytest.mark.parametrize(
     ("phrase", "expected_keys"),
     [
+        ("next tab", ("control", "tab")),
         ("undo karo", ("control", "z")),
         ("अंडू करो", ("control", "z")),
         ("tab band karo", ("control", "w")),

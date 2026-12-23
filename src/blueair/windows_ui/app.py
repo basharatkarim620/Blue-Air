@@ -351,7 +351,8 @@ class _EmbeddedSessionBridge:
                         owner_nonce=nonce,
                         owner_proof=proof,
                     )
-                    created_raw = await asyncio.wait_for(ws.recv(), timeout=5.0)
+                    async with asyncio.timeout(5.0):
+                        created_raw = await ws.recv()
                     created = json.loads(created_raw)
                     cdata = created.get("data", {})
                     if not hmac.compare_digest(str(cdata.get("owner_proof") or ""), expected_brain):
@@ -362,7 +363,8 @@ class _EmbeddedSessionBridge:
 
                     while not stop_event.is_set():
                         try:
-                            msg = await asyncio.wait_for(ws.recv(), timeout=0.5)
+                            async with asyncio.timeout(0.5):
+                                msg = await ws.recv()
                         except TimeoutError:
                             continue
                         if isinstance(msg, bytes):

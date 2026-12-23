@@ -568,7 +568,8 @@ class LinkServer:
         try:
             payload = build_link_frame("link.command", command_id=cid, text=cmd_text, **(extra or {}))
             await self._send_frame(peer.ws, payload)
-            return await asyncio.wait_for(fut, timeout=timeout)
+            async with asyncio.timeout(timeout):
+                return await fut
         finally:
             self._pending_results.pop(cid, None)
 

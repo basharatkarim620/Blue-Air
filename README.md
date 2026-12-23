@@ -7,7 +7,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/walidboulanouar/freefall/actions/workflows/ci.yml"><img src="https://github.com/walidboulanouar/freefall/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/basharatkarim620/Blue-Air/actions/workflows/ci.yml"><img src="https://github.com/basharatkarim620/Blue-Air/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Windows-Overlay%20%2B%20MSI-0078D4" alt="Windows Overlay and MSI">
   <img src="https://img.shields.io/badge/Android-Compose%20APK-3DDC84" alt="Android Companion">

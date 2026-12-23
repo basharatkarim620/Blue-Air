@@ -282,6 +282,7 @@ class Session:
         self._published_tasks: dict[int, tuple[str, bool, bool]] = {}
         self._last_note_id = 0
         self.serial = 0
+        self.cmd_id = None
         self.sent_cmd_id = None  # the last cmd_id sent in computer.commands (dispatch.py)
         self.pending = {}
         self.audio = bytearray()

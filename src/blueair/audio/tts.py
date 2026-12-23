@@ -545,8 +545,17 @@ class SpeechController:
             except Exception as exc:  # noqa: BLE001
                 log.debug("TTS stop hook failed: %s", exc)
 
-    def _trigger_cancel_locked(self) -> tuple[bool, asyncio.Task[bool] | None]:
-        was_speaking = self._speaking or (self._task is not None and not self._task.done())
+    def _trigger_cancel_locked(
+        self,
+        *,
+        exclude_task: asyncio.Task[Any] | None = None,
+    ) -> tuple[bool, asyncio.Task[bool] | None]:
+        task = self._task
+        if exclude_task is not None and task is exclude_task:
+            task = None
+        else:
+            self._task = None
+        was_speaking = self._speaking or (task is not None and not task.done())
         self._generation += 1
         self._speaking = False
         self._cancel_thread.set()
@@ -561,8 +570,6 @@ class SpeechController:
                 async_ev.set()
             elif not loop.is_closed():
                 loop.call_soon_threadsafe(async_ev.set)
-        task = self._task
-        self._task = None
         return was_speaking, task
 
     def barge_in(self) -> bool:
@@ -574,13 +581,16 @@ class SpeechController:
         if task is not None and not task.done():
             loop = self._loop
             try:
-                running = asyncio.get_running_loop()
+                running_loop = asyncio.get_running_loop()
+                current_task = asyncio.current_task()
             except RuntimeError:
-                running = None
-            if loop is None or running is loop:
-                task.cancel()
-            elif not loop.is_closed():
-                loop.call_soon_threadsafe(task.cancel)
+                running_loop = None
+                current_task = None
+            if task is not current_task:
+                if loop is None or running_loop is loop:
+                    task.cancel()
+                elif not loop.is_closed():
+                    loop.call_soon_threadsafe(task.cancel)
         self._run_stop_hooks()
         return was_speaking
 
@@ -632,9 +642,10 @@ class SpeechController:
             return False
 
         loop = asyncio.get_running_loop()
+        current_task = asyncio.current_task()
         cancel_async = asyncio.Event()
         with self._lock:
-            _, prev_task = self._trigger_cancel_locked()
+            _, prev_task = self._trigger_cancel_locked(exclude_task=current_task)
             self._generation += 1
             my_gen = self._generation
             cancel_thread = threading.Event()

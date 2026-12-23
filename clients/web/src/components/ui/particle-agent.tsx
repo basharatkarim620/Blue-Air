@@ -401,7 +401,7 @@ uniform float uShed;
 uniform float uLevel;   // how loud the microphone is right now, 0..1
 uniform vec2 uMouth;    // x: how open, 0..1, or below 0 when nothing drives it; y: width, 1 = neutral
 
-// THE RIG, already in shape units (see `Rig`). 0 is the arm on the viewer's
+// THE RIG, already in shape units (see \`Rig\`). 0 is the arm on the viewer's
 // right, 1 the one on the left.
 uniform vec4 uArmA0;    // hand x, hand y, reach, bend
 uniform vec4 uArmA1;
@@ -437,9 +437,9 @@ float hash(float n) {
   return fract(sin(n * 12.9898) * 43758.5453);
 }
 
-// A point `s` (0..1) of the way round a rounded rectangle, starting at the
-// middle of its left side and going up, over and round. `r` is the
-// rectangle (left, top, right, bottom; y up), `k` the corner radius.
+// A point \`s\` (0..1) of the way round a rounded rectangle, starting at the
+// middle of its left side and going up, over and round. \`r\` is the
+// rectangle (left, top, right, bottom; y up), \`k\` the corner radius.
 vec2 roundRect(float s, vec4 r, float k) {
   vec2 c = vec2(r.x + r.z, r.y + r.w) * 0.5;
   vec2 h = max(vec2(r.z - r.x, r.y - r.w) * 0.5, vec2(0.0001));
@@ -821,7 +821,7 @@ void main() {
   p = turn(p, uBody);
   n = turn(n, uBody);
 
-  // Limbs replace all of that with their own place. `aPos` is where the
+  // Limbs replace all of that with their own place. \`aPos\` is where the
   // springs have them, which is the origin once they have arrived, so the
   // arms assemble out of the dust with the rest of the figure.
   vec3 limbP = mix(tubeP + vec3(drift.xy * 0.004, 0.0), vec3(extP, knot.z * (1.0 - max(lineW, ringW))), isHand) + aPos;

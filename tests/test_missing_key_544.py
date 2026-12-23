@@ -2,7 +2,7 @@
 
 Typed and spoken requests get error `missing_key` with "No key for <provider>." in the
 first 40 characters the Mac overlay shows; doctor reports it as FAIL and as a fix, for
-the terminal's model and for the model picked in Freefall.app.
+the terminal's model and for the model picked in Blue Air.app.
 """
 
 import asyncio
@@ -69,11 +69,11 @@ def test_spoken_request_without_key_says_no_key_not_speech_failure(monkeypatch):
     [
         (
             "windows",
-            "No key for OpenRouter. Run setx OPENROUTER_API_KEY <your key> in a terminal, then start Freefall again.",
+            "No key for OpenRouter. Run setx OPENROUTER_API_KEY <your key> in a terminal, then start Blue Air again.",
         ),
         (
             "linux",
-            "No key for OpenRouter. Run export OPENROUTER_API_KEY=<your key>, then start Freefall from that terminal.",
+            "No key for OpenRouter. Run export OPENROUTER_API_KEY=<your key>, then start Blue Air from that terminal.",
         ),
         ("macos", "No key for OpenRouter. Add it in Settings > Models, or export OPENROUTER_API_KEY=<your key>."),
     ],

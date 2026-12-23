@@ -1999,7 +1999,12 @@ def cmd_link(args):
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if raw and raw[0] == "ui":
+        from .windows_ui.app import main as ui_main
+
+        return int(ui_main(raw[1:]) or 0)
+    args = build_parser().parse_args(raw)
     try:
         return int(args.func(args) or 0)
     except ConfigError as exc:

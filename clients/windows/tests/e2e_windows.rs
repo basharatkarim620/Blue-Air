@@ -6,8 +6,8 @@
 //! Also: a full-screen frame, and the hooks seeing Esc twice.
 //!
 //! These inject input and capture the screen, so they only run when
-//! FREEFALL_WINDOWS_E2E=1 (CI sets it); elsewhere they return at once. With
-//! it set, the Private-mode test needs FREEFALL_PYTHON pointing at a Python
+//! BLUEAIR_WINDOWS_E2E=1 (or FREEFALL_WINDOWS_E2E=1; CI sets it); elsewhere they return at once. With
+//! it set, the Private-mode test needs BLUEAIR_PYTHON (or FREEFALL_PYTHON) pointing at a Python
 //! with the brain installed, and fails without it rather than skipping.
 #![cfg(windows)]
 
@@ -67,8 +67,8 @@ fn lines(child: &mut Child) -> Receiver<String> {
 }
 
 /// The real brain with the scripted fake model, reading its replies from `script`.
-/// Only called once `enabled()`: with FREEFALL_WINDOWS_E2E=1 a missing
-/// FREEFALL_PYTHON fails the test, so a CI step without it cannot pass by
+/// Only called once `enabled()`: with BLUEAIR_WINDOWS_E2E=1 (or FREEFALL_WINDOWS_E2E=1) a missing
+/// BLUEAIR_PYTHON (or FREEFALL_PYTHON) fails the test, so a CI step without it cannot pass by
 /// skipping.
 fn brain(script: &PathBuf) -> (Proc, String) {
     let python = std::env::var("BLUEAIR_PYTHON")

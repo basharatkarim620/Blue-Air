@@ -7,27 +7,27 @@ from dataclasses import dataclass
 
 _PHONE_CLIPBOARD_PATTERNS = (
     re.compile(
-        r"^(?:please\s+)?(?:send|push|copy|share|bhejo|bhej\s+do|भेजो)\s+(?:my\s+)?clipboard\s+"
+        r"^(?:please\s+)?(?:send|push|copy|share|bhejo|bhej\s+do|भेजो)\s+(?:my\s+)?(?:clipboard|क्लिपबोर्ड)\s+"
         r"(?:to\s+(?:the\s+|my\s+)?phone|phone\s+(?:pe|par|ko|mein)|फोन\s+(?:पर|को|में)|फ़ोन\s+(?:पर|को|में))$",
         re.I,
     ),
     re.compile(
         r"^(?:(?:my\s+)?phone\s+(?:pe|par|ko|mein)|on\s+(?:my\s+)?phone|फोन\s+(?:पर|को|में)|फ़ोन\s+(?:पर|को|में))\s+"
-        r"clipboard\s+(?:bhejo|bhej\s+do|send\s+karo|भेजो)$",
+        r"(?:clipboard|क्लिपबोर्ड)\s+(?:bhejo|bhej\s+do|send\s+karo|भेजो)$",
         re.I,
     ),
 )
 
 _PC_CLIPBOARD_PATTERNS = (
     re.compile(
-        r"^(?:please\s+)?(?:send|push|copy|share|bhejo|bhej\s+do|भेजो)\s+(?:my\s+)?clipboard\s+"
+        r"^(?:please\s+)?(?:send|push|copy|share|bhejo|bhej\s+do|भेजो)\s+(?:my\s+)?(?:clipboard|क्लिपबोर्ड)\s+"
         r"(?:to\s+(?:the\s+|my\s+)?(?:pc|laptop|desktop|computer)|(?:pc|laptop|desktop|computer)\s+(?:pe|par|ko|mein)|"
         r"(?:पीसी|कंप्यूटर|लैपटॉप)\s+(?:पर|को|में))$",
         re.I,
     ),
     re.compile(
         r"^(?:(?:my\s+)?(?:pc|laptop|desktop|computer)\s+(?:pe|par|ko|mein)|on\s+(?:my\s+|the\s+)?(?:pc|laptop|desktop|computer)|"
-        r"(?:पीसी|कंप्यूटर|लैपटॉप)\s+(?:पर|को|में))\s+clipboard\s+(?:bhejo|bhej\s+do|send\s+karo|भेजो)$",
+        r"(?:पीसी|कंप्यूटर|लैपटॉप)\s+(?:पर|को|में))\s+(?:clipboard|क्लिपबोर्ड)\s+(?:bhejo|bhej\s+do|send\s+karo|भेजो)$",
         re.I,
     ),
 )
@@ -67,7 +67,7 @@ _PHONE_TRAIL_RE = re.compile(
 class RouteDecision:
     """Routing decision for a spoken or typed Blue Air Link instruction."""
 
-    target: str  # "pc" | "android"
+    target: str  # "pc" | "phone"
     action: str  # "command" | "clipboard"
     command_text: str
     clipboard_target: str | None = None
@@ -78,12 +78,12 @@ class RouteDecision:
 def _local_kind(local_platform: str | None) -> str:
     plat = (local_platform or "windows").strip().lower()
     if plat in {"android", "ios", "phone", "mobile"} or "android" in plat:
-        return "android"
+        return "phone"
     return "pc"
 
 
 def route_command(text: str, local_platform: str = "windows") -> RouteDecision:
-    """Determine whether `text` targets the PC, Android phone, or local device clipboard."""
+    """Determine whether `text` targets the PC, Phone, or local device clipboard."""
     raw = (text or "").strip()
     cleaned = raw.rstrip(".!।").strip()
     local = _local_kind(local_platform)
@@ -91,11 +91,11 @@ def route_command(text: str, local_platform: str = "windows") -> RouteDecision:
     for rx in _PHONE_CLIPBOARD_PATTERNS:
         if rx.match(cleaned):
             return RouteDecision(
-                target="android",
+                target="phone",
                 action="clipboard",
                 command_text="",
-                clipboard_target="android",
-                remote=(local != "android"),
+                clipboard_target="phone",
+                remote=(local != "phone"),
                 matched_phrase=raw,
             )
 
@@ -113,8 +113,8 @@ def route_command(text: str, local_platform: str = "windows") -> RouteDecision:
     for rx, target in (
         (_PC_LEAD_RE, "pc"),
         (_PC_TRAIL_RE, "pc"),
-        (_PHONE_LEAD_RE, "android"),
-        (_PHONE_TRAIL_RE, "android"),
+        (_PHONE_LEAD_RE, "phone"),
+        (_PHONE_TRAIL_RE, "phone"),
     ):
         m = rx.match(cleaned)
         if m:
