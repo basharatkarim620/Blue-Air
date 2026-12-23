@@ -111,6 +111,13 @@ class MainActivity : ComponentActivity() {
                     onRequestMicrophone = {
                         micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                     },
+                    onTogglePtt = {
+                        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            viewModel.togglePushToTalk()
+                        } else {
+                            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        }
+                    },
                     onToggleScreenCapture = {
                         if (ScreenCaptureService.runningFlow.value) {
                             ScreenCaptureService.stop(this)
@@ -161,6 +168,7 @@ private fun MainAppScaffold(
     onOpenOverlaySettings: () -> Unit,
     onToggleOverlay: () -> Unit,
     onRequestMicrophone: () -> Unit,
+    onTogglePtt: () -> Unit,
     onToggleScreenCapture: () -> Unit,
     onLaunchQrScanner: () -> Unit,
 ) {
@@ -201,13 +209,7 @@ private fun MainAppScaffold(
                     onModeSelect = { viewModel.requestModeChange(it) },
                     onDriveConsentReply = { viewModel.confirmDriveConsent(it) },
                     onConfirmReply = { viewModel.respondToConfirm(it) },
-                    onTogglePtt = {
-                        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                            viewModel.togglePushToTalk()
-                        } else {
-                            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                        }
-                    },
+                    onTogglePtt = onTogglePtt,
                     onSubmitText = { viewModel.submitTextCommand(it) },
                     onEmergencyStop = { viewModel.triggerEmergencyStop(propagateLink = true) },
                     onOpenAccessibilitySettings = onOpenAccessibilitySettings,
