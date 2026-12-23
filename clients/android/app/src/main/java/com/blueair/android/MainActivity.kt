@@ -201,7 +201,13 @@ private fun MainAppScaffold(
                     onModeSelect = { viewModel.requestModeChange(it) },
                     onDriveConsentReply = { viewModel.confirmDriveConsent(it) },
                     onConfirmReply = { viewModel.respondToConfirm(it) },
-                    onTogglePtt = { viewModel.togglePushToTalk() },
+                    onTogglePtt = {
+                        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            viewModel.togglePushToTalk()
+                        } else {
+                            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        }
+                    },
                     onSubmitText = { viewModel.submitTextCommand(it) },
                     onEmergencyStop = { viewModel.triggerEmergencyStop(propagateLink = true) },
                     onOpenAccessibilitySettings = onOpenAccessibilitySettings,
