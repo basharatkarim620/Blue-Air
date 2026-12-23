@@ -9,17 +9,17 @@ import asyncio
 import brain_host
 import pytest
 
-from freefall.act.executor import Executor
-from freefall.act.quartz import DryRunBackend
-from freefall.brain import Brain, BrainConfig
-from freefall.brain.loop import is_search_field
-from freefall.capture.ring import FrameRing
-from freefall.clock import SessionClock
-from freefall.decide.fake import FakeDecider
-from freefall.providers.fake import FakeProvider
-from freefall.safety.gate import SafetyGate, Verdict
-from freefall.safety.killswitch import KillSwitch
-from freefall.types import DisplayGeometry, Frame
+from blueair.act.executor import Executor
+from blueair.act.quartz import DryRunBackend
+from blueair.brain import Brain, BrainConfig
+from blueair.brain.loop import is_search_field
+from blueair.capture.ring import FrameRing
+from blueair.clock import SessionClock
+from blueair.decide.fake import FakeDecider
+from blueair.providers.fake import FakeProvider
+from blueair.safety.gate import SafetyGate, Verdict
+from blueair.safety.killswitch import KillSwitch
+from blueair.types import DisplayGeometry, Frame
 
 DISPLAY = DisplayGeometry(0, 0.0, 0.0, 1280.0, 831.0, 2.0)
 

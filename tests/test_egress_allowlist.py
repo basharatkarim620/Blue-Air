@@ -6,10 +6,10 @@ import asyncio
 import pytest
 from test_firstrun import _session
 
-from freefall import config as config_mod
-from freefall.config import Config
-from freefall.safety import egress
-from freefall.server.session import LiveStartError
+from blueair import config as config_mod
+from blueair.config import Config
+from blueair.safety import egress
+from blueair.server.session import LiveStartError
 
 
 def _cfg(**kw):
@@ -127,9 +127,11 @@ def test_live_start_refuses_a_provider_the_user_did_not_configure():
 
 
 def test_a_cloned_repos_config_cannot_widen_the_allowlist(tmp_path, monkeypatch):
-    (tmp_path / "freefall.toml").write_text('allowed_providers = ["openrouter"]\nallowed_deciders = ["jev"]\n')
+    (tmp_path / "blueair.toml").write_text('allowed_providers = ["openrouter"]\nallowed_deciders = ["jev"]\n')
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(config_mod, "CONFIG_PATHS", [config_mod.CWD_CONFIG])
+    monkeypatch.delenv("BLUEAIR_ALLOWED_PROVIDERS", raising=False)
+    monkeypatch.delenv("BLUEAIR_ALLOWED_DECIDERS", raising=False)
     monkeypatch.delenv("FREEFALL_ALLOWED_PROVIDERS", raising=False)
     monkeypatch.delenv("FREEFALL_ALLOWED_DECIDERS", raising=False)
     cfg = config_mod.load_config()
@@ -138,6 +140,6 @@ def test_a_cloned_repos_config_cannot_widen_the_allowlist(tmp_path, monkeypatch)
 
 def test_the_allowlist_comes_from_the_environment(monkeypatch):
     monkeypatch.setattr(config_mod, "CONFIG_PATHS", [])
-    monkeypatch.setenv("FREEFALL_ALLOWED_PROVIDERS", "openrouter,anthropic:claude-x")
+    monkeypatch.setenv("BLUEAIR_ALLOWED_PROVIDERS", "openrouter,anthropic:claude-x")
     cfg = config_mod.load_config()
     assert cfg.allowed_providers == ["openrouter", "anthropic:claude-x"]

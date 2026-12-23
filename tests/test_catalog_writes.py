@@ -7,9 +7,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from freefall import catalog
-from freefall.cli import main
-from freefall.config import Config
+from blueair import catalog
+from blueair.cli import main
+from blueair.config import Config
 
 
 def refresh(cfg, model):

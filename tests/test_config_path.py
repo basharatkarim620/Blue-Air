@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from freefall.config import MAX_CONFIG_BYTES, ConfigError, load_config
+from blueair.config import MAX_CONFIG_BYTES, ConfigError, load_config
 
 
 def test_a_directory_is_refused(tmp_path):

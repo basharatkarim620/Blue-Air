@@ -13,8 +13,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from freefall import app_status, cli
-from freefall.config import Config
+from blueair import app_status, cli
+from blueair.config import Config
 
 NOW = 1_800_000_000.0  # 2027-01-15
 
@@ -23,7 +23,7 @@ def status(**over):
     base = {
         "version": 1,
         "checked_at": "2027-01-15T07:57:00Z",
-        "app_path": "/Applications/Freefall.app",
+        "app_path": "/Applications/BlueAir.app",
         "screen_recording": True,
         "accessibility": True,
         "microphone": "allowed",
@@ -45,7 +45,7 @@ def write(home, data):
 def test_all_allowed_reports_ok_and_no_fix(tmp_path):
     lines, fixes = app_status.report(status(), None, now=NOW)
     assert fixes == []
-    assert "recorded by the app 3 min ago, /Applications/Freefall.app" in lines[0]
+    assert "recorded by the app 3 min ago, /Applications/BlueAir.app" in lines[0]
     assert any(line.split() == ["Screen", "Recording", "ok"] for line in lines)
     assert any("Talk shortcut" in line and line.endswith("ok") for line in lines)
 
@@ -55,18 +55,18 @@ def test_missing_grants_name_freefall_not_the_terminal():
     lines, fixes = app_status.report(s, None, now=NOW)
     text = "\n".join(fixes)
     assert len(fixes) == 3
-    assert "Screen Recording is off for Freefall" in text
-    assert "Accessibility is off for Freefall" in text and "System & App Protection Override" in text
-    assert "the microphone is off for Freefall" in text
-    assert text.count("turn on Freefall (not this terminal)") == 2
+    assert "Screen Recording is off for Blue Air" in text
+    assert "Accessibility is off for Blue Air" in text and "System & App Protection Override" in text
+    assert "the microphone is off for Blue Air" in text
+    assert text.count("turn on Blue Air (not this terminal)") == 2
     assert "MISSING" in "\n".join(lines) and "DENIED" in "\n".join(lines)
 
 
 def test_talk_shortcut_problem_is_a_fix():
     _, fixes = app_status.report(status(talk_shortcut_problem="⌥Space is already used by another app."), None, now=NOW)
     assert fixes == [
-        "Freefall.app's talk shortcut does not work: ⌥Space is already used by another app. "
-        "Pick another in Freefall > Settings > Shortcuts."
+        "BlueAir.app's talk shortcut does not work: ⌥Space is already used by another app. "
+        "Pick another in Blue Air > Settings > Shortcuts."
     ]
 
 
@@ -78,15 +78,15 @@ def test_mic_not_asked_is_not_a_problem():
 
 def test_installed_app_without_a_check_says_to_open_it_once(tmp_path, monkeypatch):
     monkeypatch.setattr(
-        app_status, "APP_PLACES", (tmp_path / "nowhere/Freefall.app", Path("Applications/Freefall.app"))
+        app_status, "APP_PLACES", (tmp_path / "nowhere/BlueAir.app", Path("Applications/BlueAir.app"))
     )
     assert app_status.installed_app(tmp_path) is None
-    app = tmp_path / "Applications" / "Freefall.app"
+    app = tmp_path / "Applications" / "BlueAir.app"
     app.mkdir(parents=True)
     assert app_status.installed_app(tmp_path) == app
     lines, fixes = app_status.report(None, app, now=NOW)
     assert "no check recorded yet" in lines[0]
-    assert "open -a Freefall" in fixes[0] and "belong to this terminal, not to Freefall.app" in fixes[0]
+    assert "open -a BlueAir" in fixes[0] and "belong to this terminal, not to BlueAir.app" in fixes[0]
 
 
 def test_no_app_and_no_check_is_cli_only():
@@ -141,7 +141,7 @@ def run_doctor(monkeypatch, capsys, tmp_path, app_status_data, perms):
     monkeypatch.setattr(cli, "agent_accounts_check", lambda: [])
     for check in ("pointer_check", "voice_check", "chatgpt_plan_check"):
         monkeypatch.setattr(cli, check, lambda cfg: ("ok", None))
-    from freefall.capture import displays
+    from blueair.capture import displays
 
     monkeypatch.setattr(displays, "list_displays", lambda: [])
     monkeypatch.setattr(displays, "cursor_position", lambda: (0, 0))
@@ -149,39 +149,39 @@ def run_doctor(monkeypatch, capsys, tmp_path, app_status_data, perms):
     return capsys.readouterr().out
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="Freefall.app is macOS only")
+@pytest.mark.skipif(sys.platform != "darwin", reason="BlueAir.app is macOS only")
 def test_doctor_prints_the_app_section_and_demotes_terminal_rows(monkeypatch, capsys, tmp_path):
     out = run_doctor(
         monkeypatch, capsys, tmp_path, status(accessibility=False), [("Screen Recording", "MISSING", "capture")]
     )
     # Doctor wraps to the terminal width, and the public CLI name is longer.
     flat = " ".join(out.split())
-    assert "Permissions of Ghostty, the app that runs this terminal (only for freefall run here):" in flat
-    assert "Freefall.app's own permissions (recorded by the app" in flat
+    assert "Permissions of Ghostty, the app that runs this terminal (only for blueair run here):" in flat
+    assert "BlueAir.app's own permissions (recorded by the app" in flat
     fixes = flat.split("To fix (")[1]
-    assert "Accessibility is off for Freefall" in fixes
+    assert "Accessibility is off for Blue Air" in fixes
     assert "turn on Ghostty" not in fixes
-    assert "Note (only for freefall run in this terminal, Freefall.app does not need it)" in flat
+    assert "Note (only for blueair run in this terminal, Blue Air.app does not need it)" in flat
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="Freefall.app is macOS only")
+@pytest.mark.skipif(sys.platform != "darwin", reason="BlueAir.app is macOS only")
 def test_app_ready_but_terminal_not_points_to_the_app_not_the_cli_run(monkeypatch, capsys, tmp_path):
     """Review of 971b8853: with the app ready and the terminal lacking grants, doctor said
-    "All good. Try ... freefall run", which fails in that terminal and sends people back to granting it."""
+    "All good. Try ... blueair run", which fails in that terminal and sends people back to granting it."""
     out = run_doctor(monkeypatch, capsys, tmp_path, status(), [("Screen Recording", "MISSING", "capture")])
     assert "To fix (" not in out
-    assert "All good. Try a request in Freefall.app" in out
-    assert "freefall run --text" not in out.split("All good.")[1]
+    assert "All good. Try a request in Blue Air.app" in out
+    assert "blueair run --text" not in out.split("All good.")[1]
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="Freefall.app is macOS only")
+@pytest.mark.skipif(sys.platform != "darwin", reason="BlueAir.app is macOS only")
 def test_app_and_terminal_ready_offer_both(monkeypatch, capsys, tmp_path):
     out = run_doctor(monkeypatch, capsys, tmp_path, status(), [("Screen Recording", "ok", "capture")])
     line = out.split("All good.")[1]
-    assert "Try a request in Freefall.app" in line and "From this terminal: freefall run --text" in line
+    assert "Try a request in Blue Air.app" in line and "From this terminal: blueair run --text" in line
 
 
 def test_all_good_line():
-    assert cli.all_good_line(False, True).startswith("All good. Try a safe dry run: freefall run")
-    assert "freefall run" not in cli.all_good_line(True, False)
+    assert cli.all_good_line(False, True).startswith("All good. Try a safe dry run: blueair run")
+    assert "blueair run" not in cli.all_good_line(True, False)
     assert cli.all_good_line(True, True).endswith(cli.CLI_TRY)

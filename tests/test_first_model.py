@@ -10,13 +10,13 @@ from pathlib import Path
 
 import pytest
 
-from freefall import cli, first_model
-from freefall.config import Config, load_config
+from blueair import cli, first_model
+from blueair.config import Config, load_config
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_CHOICE = ROOT / "app/Sources/FreefallCore/ModelChoice.swift"
 BRAIN_LAUNCH = ROOT / "app/Sources/FreefallCore/BrainLaunch.swift"
-PICKS = json.loads((ROOT / "src/freefall/model_picks.json").read_text())
+PICKS = json.loads((ROOT / "src/blueair/model_picks.json").read_text())
 
 
 def never() -> bool:
@@ -132,7 +132,7 @@ def test_a_brain_started_without_a_provider_never_picks_a_company(no_keys, empty
     step yet: an OpenAI key, a ChatGPT sign-in or a pulled Ollama model must
     not move the brain to that company. It stays on the default and says the
     default's key is missing."""
-    from freefall import accounts, server
+    from blueair import accounts, server
 
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
     monkeypatch.setattr(accounts, "check", lambda cli_: accounts.SIGNED_IN)

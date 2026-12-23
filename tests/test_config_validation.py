@@ -9,7 +9,7 @@ from codecs import BOM_UTF8
 
 import pytest
 
-from freefall.config import ConfigError, load_config
+from blueair.config import ConfigError, load_config
 
 
 def write(tmp_path, text: str):

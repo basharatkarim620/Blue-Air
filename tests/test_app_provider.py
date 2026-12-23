@@ -9,11 +9,11 @@ import asyncio
 import httpx
 import pytest
 
-from freefall.cli import build_parser, cmd_serve
-from freefall.config import load_config
-from freefall.providers import _http
-from freefall.providers.base import Message, ProviderError
-from freefall.providers.openai_compatible import OpenAICompatibleProvider
+from blueair.cli import build_parser, cmd_serve
+from blueair.config import load_config
+from blueair.providers import _http
+from blueair.providers.base import Message, ProviderError
+from blueair.providers.openai_compatible import OpenAICompatibleProvider
 
 APP_DEFAULT = "ollama:qwen2.5vl:7b"  # the app's Local default (BrainLaunch.swift)
 MINIMAL = '[keys]\nollama = "OLLAMA_API_KEY"\n'
@@ -76,7 +76,7 @@ def test_serve_prints_which_model_it_uses(tmp_path, monkeypatch, capsys):
     async def fake_serve(host, port, cfg, *a, **kw):
         print(f"serving {cfg.provider}")
 
-    monkeypatch.setattr("freefall.server.serve", fake_serve)
+    monkeypatch.setattr("blueair.server.serve", fake_serve)
     args = build_parser().parse_args(["serve", "--config", str(path), "--app-provider", APP_DEFAULT])
     assert args.func(args) in (None, 0)
     out = capsys.readouterr().out

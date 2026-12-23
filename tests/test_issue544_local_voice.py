@@ -6,8 +6,8 @@ import socket
 
 from test_voice_local import CONNECT_FAILS
 
-from freefall.config import Config
-from freefall.server.session import Session
+from blueair.config import Config
+from blueair.server.session import Session
 
 VOICED = b"\x00\x10\x00\xf0" * 80  # 1.3 s of speech-like PCM16 at 24 kHz, not silence
 

@@ -12,25 +12,25 @@ from PIL import Image
 
 from ws_test_server import socket_dir, ws_connection, ws_endpoint
 
-from freefall.act.executor import Executor
-from freefall.act.quartz import DryRunBackend
-from freefall.brain import Brain, BrainConfig
-from freefall.capture.ring import FrameRing
-from freefall.cli import pointer_check
-from freefall.clock import SessionClock
-from freefall.commands import Command, Rejected, parse_line
-from freefall.config import Config, load_config
-from freefall.decide.fake import FakeDecider
-from freefall.point import PointerError, get_pointer, guard_for, pointer_url
-from freefall.point.dexter import DexterPointer, PointResult, cleartext_remote, probe
-from freefall.point.gestures import Gesture, Lane, classify
-from freefall.point.wire import Rect, WireError, decode
-from freefall.privacy import box_around
-from freefall.providers.fake import FakeProvider
-from freefall.safety.gate import SafetyGate
-from freefall.safety.killswitch import KillSwitch
-from freefall.server.session import Session
-from freefall.types import Frame
+from blueair.act.executor import Executor
+from blueair.act.quartz import DryRunBackend
+from blueair.brain import Brain, BrainConfig
+from blueair.capture.ring import FrameRing
+from blueair.cli import pointer_check
+from blueair.clock import SessionClock
+from blueair.commands import Command, Rejected, parse_line
+from blueair.config import Config, load_config
+from blueair.decide.fake import FakeDecider
+from blueair.point import PointerError, get_pointer, guard_for, pointer_url
+from blueair.point.dexter import DexterPointer, PointResult, cleartext_remote, probe
+from blueair.point.gestures import Gesture, Lane, classify
+from blueair.point.wire import Rect, WireError, decode
+from blueair.privacy import box_around
+from blueair.providers.fake import FakeProvider
+from blueair.safety.gate import SafetyGate
+from blueair.safety.killswitch import KillSwitch
+from blueair.server.session import Session
+from blueair.types import Frame
 from brain_host import as_brain_host
 
 
@@ -241,7 +241,7 @@ def test_pointer_streams_masked_capture_and_maps_steps_to_lines():
 
 
 def test_pointer_times_out_without_the_last_command_ack(monkeypatch):
-    monkeypatch.setattr("freefall.point.dexter.STEP_TIMEOUT_S", 0.01)
+    monkeypatch.setattr("blueair.point.dexter.STEP_TIMEOUT_S", 0.01)
     steps = [(rows(0.5, 0.5, left=(1, 0, 0, 0)), None), (rows(0.5, 0.5), "complete")]
     lines = []
 
@@ -402,8 +402,8 @@ def test_pointer_lines_cannot_nest_a_point():
 def test_background_point_goes_through_session_brain_and_wire_sink(monkeypatch):
     """A point line in background mode: each pointer line gets a cmd id, the
     gate and a computer.commands round trip in background mode; nothing else."""
-    from freefall.server import Hub
-    from freefall.server.session import HEADER
+    from blueair.server import Hub
+    from blueair.server.session import HEADER
 
     pointer = ScriptedPointer(["move 150 100", "click 200 150"])
     monkeypatch.setattr(Session, "pointer", lambda self: pointer if self.target_app else None)
@@ -520,7 +520,7 @@ def test_pointer_config_and_url_rules(monkeypatch, empty_config):
 
 
 def test_url_errors_never_print_a_secret():
-    from freefall.point.dexter import check_url
+    from blueair.point.dexter import check_url
 
     at = chr(64)
     bad = [
@@ -559,7 +559,7 @@ def test_doctor_pointer_check():
     line, fix = pointer_check(Config())
     assert line.startswith("off") and fix is None
     line, fix = pointer_check(Config(pointer="dexter"))
-    assert "MISCONFIGURED" in line and "FREEFALL_DEXTER_URL" in fix
+    assert "MISCONFIGURED" in line and "BLUEAIR_DEXTER_URL" in fix
 
     async def up(url, key):
         return "model dexter-1-0.8b, 30 Hz, handshake 4 ms"
@@ -589,7 +589,7 @@ def test_probe_handshake_sends_no_frames():
 
 
 def test_mcp_point_tool_quotes_the_instruction():
-    from freefall.mcp import build
+    from blueair.mcp import build
 
     class Bridge:
         async def call(self, op, **args):
@@ -603,7 +603,7 @@ def test_mcp_point_tool_quotes_the_instruction():
     server = build(bridge)
 
     async def go():
-        return await server.call_tool("freefall_point", {"instruction": 'Click "Apply" \\ now'})
+        return await server.call_tool("blueair_point", {"instruction": 'Click "Apply" \\ now'})
 
     asyncio.run(go())
     op, args = bridge.last

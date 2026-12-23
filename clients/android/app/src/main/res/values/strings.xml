@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Blue Air</string>
+    <string name="accessibility_service_label">Blue Air Assistant Control</string>
+    <string name="accessibility_service_description">Allows Blue Air to inspect on-screen accessibility nodes (excluding password fields) and perform taps, swipes, or text entry only when Drive mode is explicitly consented.</string>
+    <string name="channel_capture_name">Blue Air Screen Capture</string>
+    <string name="channel_overlay_name">Blue Air Floating Control</string>
+</resources>

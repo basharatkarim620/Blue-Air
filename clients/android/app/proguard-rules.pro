@@ -1,0 +1,4 @@
+-keep class com.blueair.android.protocol.** { *; }
+-keep class com.blueair.android.link.** { *; }
+-keepattributes *Annotation*,InnerClasses
+-dontwarn kotlinx.serialization.**

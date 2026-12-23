@@ -21,11 +21,11 @@ from pathlib import Path
 
 import pytest
 
-from freefall import cli
-from freefall import config as config_mod
-from freefall import server as server_mod
-from freefall.config import Config
-from freefall.server.dispatch import MissingKey
+from blueair import cli
+from blueair import config as config_mod
+from blueair import server as server_mod
+from blueair.config import Config
+from blueair.server.dispatch import MissingKey
 
 HOSTED_DECIDER = Config().decider
 HOSTED_STT = Config().stt
@@ -34,9 +34,9 @@ PLANNER = "anthropic:claude-sonnet-5"
 
 @pytest.fixture
 def env(monkeypatch, tmp_path):
-    """No user config, no FREEFALL_/FREEFALL_ variables; OpenAI and Anthropic keys set."""
+    """No user config, no BLUEAIR_/FREEFALL_ variables; OpenAI and Anthropic keys set."""
     for name in list(os.environ):
-        if name.startswith(("FREEFALL_", "FREEFALL_")):
+        if name.startswith(("BLUEAIR_", "FREEFALL_")):
             monkeypatch.delenv(name)
     monkeypatch.setattr(config_mod, "CONFIG_PATHS", [tmp_path / "none.toml"])
     monkeypatch.chdir(tmp_path)
@@ -143,7 +143,7 @@ def test_the_linux_appimage_starts_its_brain_with_only_named_hosted():
 def test_session_created_reports_speech_to_text():
     from jsonschema import Draft202012Validator
 
-    from freefall.server.session import Session
+    from blueair.server.session import Session
 
     spec = json.loads((Path(__file__).resolve().parents[1] / "protocol" / "freefall-protocol.v1.json").read_text())
 

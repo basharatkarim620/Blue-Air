@@ -8,13 +8,13 @@ import json
 import httpx
 import pytest
 
-from freefall.brain import RunResult
-from freefall.config import Config
-from freefall.providers import _http, get_provider
-from freefall.providers.base import Message, ProviderError
-from freefall.redact import error_text
-from freefall.server.session import failure_message
-from freefall.types import Frame
+from blueair.brain import RunResult
+from blueair.config import Config
+from blueair.providers import _http, get_provider
+from blueair.providers.base import Message, ProviderError
+from blueair.redact import error_text
+from blueair.server.session import failure_message
+from blueair.types import Frame
 
 import test_brain
 

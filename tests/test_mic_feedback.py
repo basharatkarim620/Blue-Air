@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from freefall import audio, cli
-from freefall.config import Config
-from freefall.decide import Answer
+from blueair import audio, cli
+from blueair.config import Config
+from blueair.decide import Answer
 
 SPEECH = "private speech"
 

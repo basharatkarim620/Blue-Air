@@ -5,8 +5,8 @@ import sys
 
 import pytest
 
-from freefall.audio import local_speech
-from freefall.cli import main
+from blueair.audio import local_speech
+from blueair.cli import main
 
 SPEC = "whisper:small"
 

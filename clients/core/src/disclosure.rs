@@ -136,14 +136,17 @@ pub fn brain_recipient(brain_url: &str) -> Option<String> {
     (!host.is_empty() && !is_loopback(host)).then(|| format!("the brain at {host}"))
 }
 
-/// `FREEFALL_<VENDOR>_BASE_URL` from this environment: what a brain
-/// started from the same shell reads first.
+/// `BLUEAIR_<VENDOR>_BASE_URL` (or legacy `FREEFALL_<VENDOR>_BASE_URL`) from
+/// this environment: what a brain started from the same shell reads first.
 pub fn env_base_url(vendor: &str) -> Option<String> {
-    // Short lines: the public export renames the prefix, and rustfmt must lay
-    // this out the same before and after.
     let upper = vendor.to_ascii_uppercase().replace('-', "_");
-    let name = format!("FREEFALL_{upper}_BASE_URL");
-    std::env::var(name).ok().filter(|v| !v.is_empty())
+    for prefix in ["BLUEAIR", "FREEFALL"] {
+        let name = format!("{prefix}_{upper}_BASE_URL");
+        if let Some(val) = std::env::var(name).ok().filter(|v| !v.is_empty()) {
+            return Some(val);
+        }
+    }
+    None
 }
 
 /// Who receives what: each hosted service with the brain's jobs that send
@@ -215,7 +218,7 @@ mod tests {
     fn created(provider: &str, decider: &str, stt: &str, voice_local: bool) -> SessionCreated {
         SessionCreated {
             session: "s".into(),
-            brain: "freefall/0.2".into(),
+            brain: "blueair/0.3".into(),
             provider: Some(provider.into()),
             decider: Some(decider.into()),
             stt: Some(stt.into()),

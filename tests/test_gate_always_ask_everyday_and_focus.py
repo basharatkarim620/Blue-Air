@@ -25,10 +25,10 @@ from pathlib import Path
 
 import pytest
 
-from freefall.commands import parse_line
-from freefall.decide.fake import FakeDecider
-from freefall.elements import parse_table
-from freefall.safety.gate import SafetyGate
+from blueair.commands import parse_line
+from blueair.decide.fake import FakeDecider
+from blueair.elements import parse_table
+from blueair.safety.gate import SafetyGate
 
 import gate_replay_cases as cases
 from brain_host import as_brain_host

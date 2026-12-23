@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from freefall.commands import Command, parse_line
-from freefall.elements import parse_table
-from freefall.tasks.routines import MAX_STEPS, Recording, Routine
+from blueair.commands import Command, parse_line
+from blueair.elements import parse_table
+from blueair.tasks.routines import MAX_STEPS, Recording, Routine
 
 FIELD = dict(n=1, role="AXTextField", placeholder="Search", x=4, y=10, w=80, h=16)
 BUTTON = dict(n=2, role="AXButton", title="Search", x=90, y=10, w=30, h=16)

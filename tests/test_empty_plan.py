@@ -5,8 +5,8 @@ import asyncio
 import httpx
 import pytest
 
-from freefall.providers import _http
-from freefall.providers.openai_compatible import OpenAICompatibleProvider
+from blueair.providers import _http
+from blueair.providers.openai_compatible import OpenAICompatibleProvider
 from test_brain import make
 
 ROLE = 'data: {"choices":[{"delta":{"role":"assistant"}}]}\n\n'

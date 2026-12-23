@@ -1,17 +1,21 @@
 //! The owner proof between a launcher-started brain and this client, the
 //! same handshake as the Mac app (`BrainLaunch.ownerProof`) and the brain
 //! (`server/__init__.py`): whoever starts the brain gives it a fresh random
-//! token in `FREEFALL_OWNER_TOKEN`. The client sends a fresh nonce and
+//! token in `BLUEAIR_OWNER_TOKEN` (legacy `FREEFALL_OWNER_TOKEN`). The client sends a fresh nonce and
 //! HMAC-SHA256(token, "freefall owner app\n" + nonce) in `session.create`;
 //! the brain answers HMAC-SHA256(token, "freefall owner brain\n" + nonce) in
 //! `session.created`. The token itself never crosses the socket, and a
 //! program that only holds the port cannot answer.
 
 /// The variable the brain reads its token from (and the launcher sets).
-pub const TOKEN_ENV: &str = "FREEFALL_OWNER_TOKEN";
+pub const TOKEN_ENV: &str = "BLUEAIR_OWNER_TOKEN";
+/// Legacy owner token variable kept for compatibility.
+pub const LEGACY_TOKEN_ENV: &str = "FREEFALL_OWNER_TOKEN";
 /// The brain URL the launcher started that brain on: the token only proves
 /// a brain at this address.
-pub const BRAIN_ENV: &str = "FREEFALL_OWNER_BRAIN";
+pub const BRAIN_ENV: &str = "BLUEAIR_OWNER_BRAIN";
+/// Legacy owner brain URL variable kept for compatibility.
+pub const LEGACY_BRAIN_ENV: &str = "FREEFALL_OWNER_BRAIN";
 
 use std::net::{SocketAddr, TcpStream};
 use std::time::{Duration, Instant};
@@ -57,19 +61,28 @@ pub fn matches(a: &str, b: &str) -> bool {
 /// The token the launcher gave this client for `brain`, from the
 /// environment. None when it started no brain, or started it elsewhere.
 pub fn from_env(brain: &str) -> Option<String> {
-    let token = std::env::var(TOKEN_ENV).ok().filter(|t| t.len() >= 32)?;
-    let url = std::env::var(BRAIN_ENV).ok()?;
-    (url == brain).then_some(token)
+    for (token_var, brain_var) in [(TOKEN_ENV, BRAIN_ENV), (LEGACY_TOKEN_ENV, LEGACY_BRAIN_ENV)] {
+        let Some(token) = std::env::var(token_var).ok().filter(|t| t.len() >= 32) else {
+            continue;
+        };
+        let Some(url) = std::env::var(brain_var).ok() else {
+            continue;
+        };
+        if url == brain {
+            return Some(token);
+        }
+    }
+    None
 }
 
 /// What listens at a brain address.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Listener {
     Nothing,
-    /// A Freefall brain: it upgrades `/v1/freefall-probe` and closes it with
+    /// A Blue Air brain: it upgrades `/v1/freefall-probe` and closes it with
     /// 1008 before any session exists (`server/__init__.py` `websocket`).
     /// No session, key or frame is involved.
-    Freefall,
+    BlueAir,
     /// Any other program (another app holding the port).
     Other,
 }
@@ -93,7 +106,7 @@ pub fn listener(addr: SocketAddr, timeout: Duration) -> Listener {
             return Listener::Other;
         }
         match ws.read() {
-            Ok(Message::Close(Some(frame))) if frame.code == CloseCode::Policy => return Listener::Freefall,
+            Ok(Message::Close(Some(frame))) if frame.code == CloseCode::Policy => return Listener::BlueAir,
             Ok(Message::Close(_)) | Err(_) => return Listener::Other,
             Ok(_) => {}
         }
@@ -123,7 +136,7 @@ pub fn place(asked: SocketAddr, probe: &dyn Fn(SocketAddr) -> Listener) -> Resul
                 moved: None,
             });
         }
-        Listener::Freefall => return Ok(Place::Use(asked)),
+        Listener::BlueAir => return Ok(Place::Use(asked)),
         Listener::Other => {}
     }
     let last = asked.port().saturating_add(MORE_PORTS);
@@ -131,7 +144,7 @@ pub fn place(asked: SocketAddr, probe: &dyn Fn(SocketAddr) -> Listener) -> Resul
         let addr = SocketAddr::new(asked.ip(), port);
         if probe(addr) == Listener::Nothing {
             let moved = format!(
-                "Port {} is used by another program (not a Freefall brain), so Freefall's brain listens on {port} this time.",
+                "Port {} is used by another program (not a Blue Air brain), so Blue Air's brain listens on {port} this time.",
                 asked.port()
             );
             return Ok(Place::Start {
@@ -147,8 +160,8 @@ pub fn place(asked: SocketAddr, probe: &dyn Fn(SocketAddr) -> Listener) -> Resul
         format!("ss -ltnp | grep :{p}")
     };
     Err(format!(
-        "Port {p} is used by another program (not a Freefall brain), and so are ports {} to {last}. \
-         Close the program using port {p} (see which one with: {which}), then start Freefall again.",
+        "Port {p} is used by another program (not a Blue Air brain), and so are ports {} to {last}. \
+         Close the program using port {p} (see which one with: {which}), then start Blue Air again.",
         p.saturating_add(1)
     ))
 }
@@ -312,12 +325,12 @@ mod tests {
                 moved: None
             })
         );
-        let freefall = |_: SocketAddr| Listener::Freefall;
-        assert_eq!(place(addr(8765), &freefall), Ok(Place::Use(addr(8765))));
-        // 8765 is another program, 8766 a Freefall brain we cannot prove: skip both.
+        let blueair = |_: SocketAddr| Listener::BlueAir;
+        assert_eq!(place(addr(8765), &blueair), Ok(Place::Use(addr(8765))));
+        // 8765 is another program, 8766 a Blue Air brain we cannot prove: skip both.
         let busy = |a: SocketAddr| match a.port() {
             8765 => Listener::Other,
-            8766 => Listener::Freefall,
+            8766 => Listener::BlueAir,
             _ => Listener::Nothing,
         };
         match place(addr(8765), &busy).unwrap() {
@@ -340,7 +353,7 @@ mod tests {
     }
 
     #[test]
-    fn the_probe_tells_a_freefall_brain_from_another_program_and_an_empty_port() {
+    fn the_probe_tells_a_blueair_brain_from_another_program_and_an_empty_port() {
         use std::io::{Read, Write};
         use std::net::TcpListener;
 
@@ -373,7 +386,7 @@ mod tests {
             let _ = ws.close(Some(frame));
             let _ = ws.read();
         });
-        assert_eq!(listener(brain_addr, wait), Listener::Freefall);
+        assert_eq!(listener(brain_addr, wait), Listener::BlueAir);
         t.join().unwrap();
     }
 }

@@ -13,11 +13,11 @@ import os
 import pytest
 from test_ptt_overlay_fits import _listen
 
-from freefall import config as config_mod
-from freefall.audio.stt import OffSTT, SpeechOff, make_stt
-from freefall.config import Config, load_config
-from freefall.safety import egress
-from freefall.server.session import OVERLAY_CHARS
+from blueair import config as config_mod
+from blueair.audio.stt import OffSTT, SpeechOff, make_stt
+from blueair.config import Config, load_config
+from blueair.safety import egress
+from blueair.server.session import OVERLAY_CHARS
 
 HOSTED_DECIDER = Config().decider
 HOSTED_STT = Config().stt
@@ -25,9 +25,9 @@ HOSTED_STT = Config().stt
 
 @pytest.fixture
 def env(monkeypatch, tmp_path):
-    """No user config, no FREEFALL_/FREEFALL_ variables; an OpenAI key set."""
+    """No user config, no BLUEAIR_/FREEFALL_ variables; an OpenAI key set."""
     for name in list(os.environ):
-        if name.startswith(("FREEFALL_", "FREEFALL_")):
+        if name.startswith(("BLUEAIR_", "FREEFALL_")):
             monkeypatch.delenv(name)
     monkeypatch.setattr(config_mod, "CONFIG_PATHS", [tmp_path / "none.toml"])
     monkeypatch.chdir(tmp_path)
@@ -87,9 +87,9 @@ def test_the_user_config_names_the_job(env, tmp_path):
 
 
 def test_a_cloned_repo_config_cannot_name_a_hosted_job(env, tmp_path, capsys):
-    # ./freefall.toml may not pick the decider or stt (CWD_CONFIG_UNTRUSTED),
+    # ./blueair.toml may not pick the decider or stt (CWD_CONFIG_UNTRUSTED),
     # so it does not count as the user naming them either.
-    (tmp_path / "freefall.toml").write_text(f'decider = "{HOSTED_DECIDER}"\nstt = "{HOSTED_STT}"\n')
+    (tmp_path / "blueair.toml").write_text(f'decider = "{HOSTED_DECIDER}"\nstt = "{HOSTED_STT}"\n')
     env.setattr(config_mod, "CONFIG_PATHS", [tmp_path / "none.toml", config_mod.CWD_CONFIG])
     cfg = load_config(overrides={"provider": "ollama:m"})
     assert (cfg.decider, cfg.stt) == ("local", "off")
@@ -150,7 +150,7 @@ def test_the_logged_config_is_json(env):
 
 
 def test_the_brain_start_notes_say_what_was_kept_local(env):
-    from freefall.cli import serve_notes
+    from blueair.cli import serve_notes
 
     cfg = load_config(overrides={"provider": "ollama:m"})
     notes = serve_notes(cfg)

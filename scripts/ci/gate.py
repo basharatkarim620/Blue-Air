@@ -188,7 +188,7 @@ def audit_ignores(pip_audit: str | None) -> list[str]:
 MACHINE_PATH = re.compile(
     r"/Users/(?!Shared\b)[A-Za-z0-9._-]+|/home/[a-z][a-z0-9._-]+|[A-Z]:\\{1,2}Users\\{1,2}(?!runneradmin\b)\w+"
 )
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[A-Za-z][\w.-]*")
+EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+\.[A-Za-z][\w.-]*")
 EMAIL_OK = re.compile(r"@(example\.(com|org|net)|users\.noreply\.github\.com)$")
 SKIP_DIRS = ("docs/",)  # the website: generated from a template the export already scanned
 
@@ -206,19 +206,42 @@ def tracked_text_files(skip: tuple[str, ...] = SKIP_DIRS) -> list[Path]:
 
 
 def leaks() -> list[str]:
+    from bisect import bisect_right
+
     problems = []
     for p in tracked_text_files():
         try:
             text = p.read_bytes().decode("utf-8")
         except UnicodeDecodeError:
             continue  # binary
+        if "@" not in text and "Users" not in text and "/home/" not in text:
+            continue
+        mp_matches = list(MACHINE_PATH.finditer(text))
+        bad_emails = [m for m in EMAIL.finditer(text) if not EMAIL_OK.search(m.group(0))] if "@" in text else []
+        if not mp_matches and not bad_emails:
+            continue
         rel = p.relative_to(ROOT)
-        for i, line in enumerate(text.splitlines(), start=1):
-            if MACHINE_PATH.search(line):
-                problems.append(f"{rel}:{i}: machine path: {line.strip()[:160]}")
-            for m in EMAIL.finditer(line):
-                if not EMAIL_OK.search(m.group(0)):
-                    problems.append(f"{rel}:{i}: email: {line.strip()[:160]}")
+        lines = text.splitlines()
+        line_starts = []
+        offset = 0
+        for line in text.splitlines(keepends=True):
+            line_starts.append(offset)
+            offset += len(line)
+
+        seen_mp_lines: set[int] = set()
+        offending: list[tuple[int, int, str]] = []
+        for m in mp_matches:
+            idx = bisect_right(line_starts, m.start()) - 1
+            lineno = idx + 1
+            if lineno not in seen_mp_lines:
+                seen_mp_lines.add(lineno)
+                offending.append((lineno, 0, f"{rel}:{lineno}: machine path: {lines[idx].strip()[:160]}"))
+        for m in bad_emails:
+            idx = bisect_right(line_starts, m.start()) - 1
+            lineno = idx + 1
+            offending.append((lineno, m.start(), f"{rel}:{lineno}: email: {lines[idx].strip()[:160]}"))
+        offending.sort()
+        problems.extend(msg for _, _, msg in offending)
     return problems
 
 

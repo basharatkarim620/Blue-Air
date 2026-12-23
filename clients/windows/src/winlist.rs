@@ -300,7 +300,7 @@ const MAX_TITLE: usize = 60;
 /// [`find_target`] over the raw window list. When no window matches, the
 /// error lists the visible top-level windows that were considered (title,
 /// process file name, and why each does not count), so a user can report
-/// what Freefall saw (public #1240, #863). `title` reads a window's title
+/// what Blue Air saw (public #1240, #863). `title` reads a window's title
 /// (GetWindowTextW); it is only called on that failure path.
 pub fn find_target_in(
     raws: &[RawWindow],

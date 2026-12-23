@@ -16,10 +16,10 @@ from unittest.mock import patch
 import httpx
 import pytest
 
-from freefall.audio import stt as stt_mod
-from freefall.audio import write_wav
-from freefall.audio.voice import TranscriptionFailed, stt_failure_reason
-from freefall.cli import main
+from blueair.audio import stt as stt_mod
+from blueair.audio import write_wav
+from blueair.audio.voice import TranscriptionFailed, stt_failure_reason
+from blueair.cli import main
 
 from test_voice_local import _fake_capture
 

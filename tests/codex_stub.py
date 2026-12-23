@@ -129,7 +129,7 @@ def locked_down(p):
         and p.get("approvalPolicy") == "never"
         and p.get("ephemeral") is True
         and len(tools) == 1
-        and tools[0].get("name") == "freefall_commands"
+        and tools[0].get("name") == "blueair_commands"
         and (p.get("config") or {}).get("web_search") == "disabled"
     )
 
@@ -249,7 +249,7 @@ def serve():
                             "item": {
                                 "type": "dynamicToolCall",
                                 "id": "d1",
-                                "tool": "freefall_commands",
+                                "tool": "blueair_commands",
                                 "arguments": {"lines": lines},
                                 "status": "inProgress",
                             },
@@ -263,7 +263,7 @@ def serve():
                         "params": {
                             **base,
                             "callId": "call_1",
-                            "tool": "freefall_commands",
+                            "tool": "blueair_commands",
                             "arguments": {"lines": lines},
                         },
                     }

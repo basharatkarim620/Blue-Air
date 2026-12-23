@@ -6,9 +6,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from freefall.audio import local_speech
-from freefall.audio.stt import make_stt
-from freefall.config import Config
+from blueair.audio import local_speech
+from blueair.audio.stt import make_stt
+from blueair.config import Config
 
 CANARY = "canary:180m-flash"
 PCM = bytes(6400)

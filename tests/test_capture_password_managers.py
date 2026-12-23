@@ -9,7 +9,7 @@ import sys
 import types
 from pathlib import Path
 
-from freefall.capture import backends
+from blueair.capture import backends
 
 SWIFT_LIST = Path(__file__).resolve().parents[1] / "app/Sources/FreefallCore/PasswordManagers.swift"
 

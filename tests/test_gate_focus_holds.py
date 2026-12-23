@@ -19,12 +19,12 @@ import json
 
 import pytest
 
-from freefall.commands import parse_line
-from freefall.decide.fake import FakeDecider
-from freefall.decide.local import risky
-from freefall.elements import parse_table
-from freefall.providers.fake import FakeProvider
-from freefall.safety.gate import SafetyGate
+from blueair.commands import parse_line
+from blueair.decide.fake import FakeDecider
+from blueair.decide.local import risky
+from blueair.elements import parse_table
+from blueair.providers.fake import FakeProvider
+from blueair.safety.gate import SafetyGate
 
 from brain_host import as_brain_host
 from test_elements import client, payload
@@ -76,7 +76,7 @@ async def replay(
         original = FakeDecider.decide
         monkeypatch.setattr(FakeDecider, "decide", broken)
     planner = FakeProvider(script=[script])
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("blueair.server.session.get_provider", lambda *_: planner)
     ran, asked = [], []
     state = dict(held=[], frontmost_app="FixtureApp", pointer=dict(x=1, y=1))
     as_brain_host(monkeypatch, platform)

@@ -105,7 +105,7 @@ def _typed_values_per_test():
     """Values a test typed are scrubbed from what the brain writes for the
     rest of the process (typed_text.py): each test starts with none, so one
     test's typed "Jev" does not change another's task titles."""
-    from freefall import typed_text
+    from blueair import typed_text
 
     typed_text.forget_all()
     yield
@@ -116,7 +116,7 @@ def _typed_values_per_test():
 def _acting_lock_per_test(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch):
     """A live brain takes the acting lock (safety/acting.py): each test gets
     its own, never the one in the real home folder."""
-    from freefall.safety import acting
+    from blueair.safety import acting
 
     path = tmp_path_factory.mktemp("acting") / acting.FILE_NAME
     monkeypatch.setattr(acting, "lock_path", lambda: path)
@@ -126,7 +126,7 @@ def _acting_lock_per_test(tmp_path_factory: pytest.TempPathFactory, monkeypatch:
 def _no_installed_freefall_app(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch):
     """`freefall doctor` looks for Freefall.app and its readiness.json: each test
     sees an empty home and no /Applications copy, never this computer's."""
-    from freefall import app_status
+    from blueair import app_status
 
     home = tmp_path_factory.mktemp("app-home")
     monkeypatch.setattr(app_status, "APP_PLACES", (home / "Applications/Freefall.app",))
@@ -138,8 +138,8 @@ def _no_installed_freefall_app(tmp_path_factory: pytest.TempPathFactory, monkeyp
 def _tests_do_not_depend_on_the_host(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch):
     import brain_host
 
-    from freefall.safety import gate
-    from freefall.safety.gate import SafetyGate
+    from blueair.safety import gate
+    from blueair.safety.gate import SafetyGate
 
     gate_test = request.node.nodeid.replace("\\", "/").startswith(GATE_TESTS)
     if gate_test:

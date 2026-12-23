@@ -11,9 +11,9 @@ import json
 
 from test_firstrun import _clear_keys, _send, _session
 
-from freefall.cli import serve_notes
-from freefall.config import Config
-from freefall.providers import spec_problem
+from blueair.cli import serve_notes
+from blueair.config import Config
+from blueair.providers import spec_problem
 
 
 async def _next_error(ws):

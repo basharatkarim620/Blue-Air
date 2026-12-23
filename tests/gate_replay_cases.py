@@ -222,8 +222,8 @@ def element(platform: str, n: int, kind: str, name: str, **kw) -> dict:
 
 def everyday_line(platform: str, case: tuple):
     """(command, assess keywords) for one everyday line on `platform`."""
-    from freefall.commands import parse_line
-    from freefall.elements import parse_table
+    from blueair.commands import parse_line
+    from blueair.elements import parse_table
 
     kind, name, text, extra = case
     extra = dict(extra)
@@ -238,7 +238,7 @@ def everyday_line(platform: str, case: tuple):
         row = {k: v for k, v in e.items() if k != "n"}
         kw["targets"] = [row]
         if under:
-            from freefall.commands import element_describe
+            from blueair.commands import element_describe
 
             kw["under"] = element_describe(row)
     return cmd, kw
@@ -324,10 +324,10 @@ def run_replay(as_host) -> dict[str, str]:
     """{f"{id}|{platform}|{confirmations}|{score}": action} for the gate on
     the import path. `as_host(platform)`: a context manager that reads key
     names as on that OS (tests/brain_host.py)."""
-    from freefall.commands import parse_line
-    from freefall.decide.fake import FakeDecider
-    from freefall.elements import parse_table
-    from freefall.safety.gate import SafetyGate
+    from blueair.commands import parse_line
+    from blueair.decide.fake import FakeDecider
+    from blueair.elements import parse_table
+    from blueair.safety.gate import SafetyGate
 
     cases = replay_cases()
     out: dict[str, str] = {}

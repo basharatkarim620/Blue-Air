@@ -2,31 +2,62 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/freefall-logo-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="assets/freefall-logo-light.png">
-    <img src="assets/freefall-logo-light.png" alt="Freefall" width="320">
+    <img src="assets/freefall-logo-light.png" alt="Blue Air" width="320">
   </picture>
 </h1>
 
 <p align="center">
   <a href="https://github.com/walidboulanouar/freefall/actions/workflows/ci.yml"><img src="https://github.com/walidboulanouar/freefall/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/Windows-Overlay%20%2B%20MSI-0078D4" alt="Windows Overlay and MSI">
+  <img src="https://img.shields.io/badge/Android-Compose%20APK-3DDC84" alt="Android Companion">
+  <img src="https://img.shields.io/badge/Web-React%20%2B%20shadcn-38BDF8" alt="Web Console">
   <img src="https://img.shields.io/badge/macOS-14%2B-black?logo=apple" alt="macOS 14 or later">
-  <img src="https://img.shields.io/badge/Windows-preview-0078D4" alt="Windows preview">
   <img src="https://img.shields.io/badge/Linux-preview-555555" alt="Linux preview">
 </p>
 
-<p align="center"><b>The #1 open-source alternative to OpenAI Skydive. Talk, it clicks.</b></p>
+<p align="center"><b>Blue Air: Model-agnostic trilingual voice &amp; screen agent for Windows, Android, Web, macOS, and Linux.</b></p>
 
 <p align="center">
-  <img src="assets/freefall-hook-talk-small.gif" alt="Freefall in motion: you say what you want, and the Freefall companion flies to the right spot on screen and does it." width="420">
+  <img src="assets/freefall-hook-talk-small.gif" alt="Blue Air in motion: speak or type in English, Hinglish, or Hindi, and the assistant acts safely on your screen." width="420">
 </p>
 
-Freefall is a voice and screen agent for Mac, Windows and Linux (Windows and Linux in preview) that works with any model: OpenAI, Anthropic, Google Gemini, OpenRouter or a model running on your own machine. It streams your screen and your voice, starts acting while you are still talking, and hands quick judgments to a fast decision model so the big model only plans.
+Blue Air is a voice and screen agent for Windows (Floating Overlay UI + MSI), Android (Kotlin + Jetpack Compose companion), Web Studio (React + shadcn), macOS, and Linux that works with any model: OpenAI, Anthropic, Google Gemini, OpenRouter, or a local model via Ollama. It supports trilingual **English**, **Hinglish**, and **Hindi (Devanagari)** commands, ElevenLabs Indian-accent streaming TTS with automatic local fallback and instant barge-in, and **Blue Air Link** (`PC <-> Phone` WebSocket + QR/PIN + mDNS).
 
 ## Install
 
-> **Security:** the only official downloads are the release assets at [https://github.com/walidboulanouar/freefall/releases](https://github.com/walidboulanouar/freefall/releases) and the one-line installer from [https://walidboulanouar.github.io/freefall](https://walidboulanouar.github.io/freefall/) (the `install.sh` command below) or [freefall.run](https://freefall.run). Check each download against the release's `SHA256SUMS` before you install it. Copies of this README elsewhere may point to other files: report a look-alike repo or site in [an issue](https://github.com/walidboulanouar/freefall/issues).
+> **Security:** the only official downloads for upstream releases are at [https://github.com/walidboulanouar/freefall/releases](https://github.com/walidboulanouar/freefall/releases) and the one-line installer from [https://walidboulanouar.github.io/freefall](https://walidboulanouar.github.io/freefall/) (the `install.sh` command below) or [freefall.run](https://freefall.run). Check each download against the release's `SHA256SUMS` before you install it. Copies of this README elsewhere may point to other files: report a look-alike repo or site in [an issue](https://github.com/walidboulanouar/freefall/issues).
 
-Version 0.3.0 (17 Dec 2026) ships for Mac, Windows and Linux. Mac: macOS 14 or later on Apple silicon; Intel Macs are not supported ([see below](#intel-mac)). Windows and Linux are in preview: a Windows MSI (not signed yet) and a Linux AppImage are on the [releases page](https://github.com/walidboulanouar/freefall/releases/latest).
+### Windows Desktop Overlay UI & Quick Start
+
+1. Double-click or run [`start_blueair.bat`](start_blueair.bat) (creates `.venv`, installs `.[dev]`, and launches `python -m blueair.cli ui`).
+2. Or start from an activated environment:
+   ```cmd
+   pip install -e ".[dev]"
+   blueair ui
+   ```
+3. Optional environment variables (API keys are **never** written to `config.toml`):
+   - `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `GEMINI_API_KEY`
+   - `ELEVENLABS_API_KEY` for streaming Indian voices (`anika`, `arjun`, `neha`, `kabir`); offline/timeout falls back automatically to local 24 kHz synthesis / Windows SAPI.
+
+### Android Companion (`clients/android/`) & Blue Air Link
+
+- Build debug APK: `cd clients/android && ./gradlew testDebugUnitTest assembleDebug` (ships as `dist/BlueAir-debug.apk`).
+- Pair PC & Phone via QR (`blueair://pair?...`) or 6-digit PIN over WebSocket (`/v1/link`, UDP/mDNS discovery `_blueair._tcp.local.`), supporting cross-device routing (`"PC pe Chrome kholo"`, `"Phone pe WhatsApp kholo"`), two-way clipboard sync, shared `link.context`, and instant `link.stop`.
+
+### Web Console (`clients/web/`)
+
+```bash
+cd clients/web
+npm install
+npm run typecheck && npm run build
+```
+
+Includes interactive `ParticleAgent`, `ThinkingPill`, `GlyphMoundVoiceInput`, live Brain WebSocket (`/v1/session`) mode switching with Drive consent confirmation, and the `PointBustTemplate` showcase.
+
+### macOS & Linux Upstream Builds
+
+Version 0.3.0 ships for Windows, macOS, and Linux. Mac: macOS 14 or later on Apple silicon; Intel Macs are not supported ([see below](#intel-mac)). Upstream downloads are on the [releases page](https://github.com/walidboulanouar/freefall/releases/latest).
 
 <p>
   <a href="https://github.com/walidboulanouar/freefall/releases/latest/download/Freefall-macOS.dmg"><img src="https://img.shields.io/badge/Download-Freefall%20for%20macOS-black?style=for-the-badge&logo=apple" alt="Download Freefall for macOS (DMG)"></a>
@@ -158,6 +189,15 @@ flowchart LR
 - **Consent before the first frame on Windows and Linux.** The client names every hosted service that gets your screen and sends nothing until you agree.
 - **Continuous screen.** ScreenCaptureKit capture that only sends changed frames, downscaled and timestamped. Retina and multi-display aware. Hide any app from capture with `--exclude-app <bundle id>`.
 - **Voice in.** Live microphone or a WAV file. Partial transcripts are checked while you speak, and the agent starts as soon as the request is complete.
+## Blue Air (Windows, Android, Blue Air Link & Web Console)
+
+Blue Air extends the voice-and-screen agent with trilingual commands (**English**, **Hinglish**, and **Hindi**), ElevenLabs streaming TTS with automatic offline/local fallback, a Windows floating overlay UI, a Kotlin + Jetpack Compose Android client, Blue Air Link (`PC <-> Phone` WebSocket + mDNS + QR/PIN pairing), and a React + shadcn web console (`clients/web/`).
+
+- **Windows Launcher & Floating Overlay**: run [`start_blueair.bat`](start_blueair.bat) (or `python -m blueair.windows_ui`) for Dry-Run, Guide, and Drive modes, push-to-talk hotkeys, ElevenLabs Indian voice selection, QR/PIN Link settings, and the double-Esc kill switch.
+- **Trilingual Voice & Instant Grammar**: supports English (`en`), Hinglish (`hinglish`), Hindi (`hi`), and auto-detect (`""`) across STT (`normalize_language`), planner prompts, ElevenLabs voices (`anika`, `arjun`, `neha`, `kabir`), and local shortcuts (`neeche scroll karo`, `Chrome kholo`, `peeche jao`, `नीचे स्क्रॉल करो`).
+- **Android Client (`clients/android/`)**: Jetpack Compose app implementing [`protocol/freefall-protocol.v1.json`](protocol/freefall-protocol.v1.json) via `MediaProjection`, `AccessibilityService`, foreground mic capture, streaming PCM playback, and a persistent floating pill with a one-tap Stop button (`dist/BlueAir-debug.apk`).
+- **Web Console (`clients/web/`)**: React 18, TypeScript, Tailwind CSS v4, and shadcn components under `src/components/ui/` (`particle-agent.tsx`, `thinking-pill.tsx`, `glyph-mound-voice-input.tsx`, `point-bust-template.tsx`).
+
 - **Voice that stays on your Mac.** `--stt whisper-local` (Settings > Voice > "Voice stays on this Mac") turns speech into text on a local Whisper server on 127.0.0.1; other hosts, redirects and proxies are refused. See [Voice that stays on your Mac](#voice-that-stays-on-your-mac).
 - **Speak your language.** `--stt-language es` (or fr, de, pt-BR, ar, hi, zh, ja, ko, ru ...) goes to speech-to-text and tells the planner how to read you; commands stay English.
 - **Instant commands, no model.** "Scroll down", "next tab", "zoom in", "press cmd+t", "click", "type hello", "open Safari", and "again" or "a little more" after a scroll run in about a millisecond with no model call and no key, through the same safety gate and mode as everything else. Anything else goes to the model. See [Command grammar](#command-grammar).
@@ -165,14 +205,14 @@ flowchart LR
 - **Fast decision model.** Bounded questions (is this speech for me, is the step done, is this action risky, is the plan stale) go to a typed decision backend: OpenAI Decisions, structured output from any provider, TypeSafe, or an offline heuristic.
 - **Realtime and computer-use models.** OpenAI Realtime, Gemini Live and Gemini Computer Use are supported providers.
 - **Live mode (preview).** An always-on voice and screen session: one realtime model hears you, watches the screen and acts through tools while you talk. See [Live mode](#live-mode-preview).
-- **Six clocks.** Every action logs observation, transport, inference, dispatch, app response and feedback time to local JSONL. `freefall replay` prints the table; `freefall bench` measures capture and provider latency.
-- **MCP server.** `freefall mcp` lets other agents (Claude Code, Codex, Cursor) watch the screen, start tasks and send commands through the same safety gate. See [Use it from other agents](#use-it-from-other-agents-mcp).
-- **Brain server.** `freefall serve` runs the planner, decision model, safety gate and task list behind a local WebSocket. The macOS app streams frames and audio to it.
+- **Six clocks.** Every action logs observation, transport, inference, dispatch, app response and feedback time to local JSONL. `blueair replay` prints the table; `blueair bench` measures capture and provider latency.
+- **MCP server.** `blueair mcp` lets other agents (Claude Code, Codex, Cursor) watch the screen, start tasks and send commands through the same safety gate. See [Use it from other agents](#use-it-from-other-agents-mcp).
+- **Brain server.** `blueair serve` runs the planner, decision model, safety gate and task list behind a local WebSocket. Desktop and Android clients stream frames and audio to it.
 - **Out of your way.** The app acts in Background mode by default and asks only before sending, deleting, paying or entering a password. Esc twice stops everything. The command line stays dry-run unless you pass `--live`. See [Safety](#safety).
 
 ## Command line
 
-`make app` (or `make brain-only` to skip the app) puts the `freefall` command in `.venv`. To install by hand instead:
+`make app` (or `make brain-only` to skip the app) puts the `blueair` command in `.venv`. To install by hand instead:
 
 ```bash
 python3 -m venv .venv
@@ -180,34 +220,34 @@ source .venv/bin/activate
 pip install -e ".[dev]"            # add ,voice for the microphone: ".[dev,voice]"
 ```
 
-For the command line only, grant Screen Recording, Accessibility and Input Monitoring to the terminal you run it from (the Mac app needs them on Freefall itself), then check your setup. `doctor` shows the terminal's permissions and Freefall.app's own, which API keys it can see (names only, never values), the selected model and whether its key is available (here, and in the app), and which models answer, then lists what to fix in plain words, with the exact System Settings page to open:
+For the command line only, grant Screen Recording, Accessibility and Input Monitoring to the terminal you run it from (the Mac app needs them on Blue Air itself), then check your setup. `doctor` shows permissions, which API keys it can see (names only, never values), the selected model and whether its key is available, and which models answer:
 
 ```bash
-freefall doctor
+blueair doctor
 ```
 
 Dry run on your real screen. It prints the commands and the OS events they would cause, and injects nothing:
 
 ```bash
 export OPENROUTER_API_KEY=...       # and OPENAI_API_KEY for the decision model
-freefall run --dry-run --text "search for Jev in the browser" \
+blueair run --dry-run --text "search for Jev in the browser" \
   --provider openrouter:anthropic/claude-haiku-5.5 --decider openai:gpt-6-luna
 ```
 
-When the dry run looks right, go live. Freefall asks you to confirm first. Press **Esc twice** within one second to stop everything; touching the mouse or keyboard pauses the agent.
+When the dry run looks right, go live. Blue Air asks you to confirm first. Press **Esc twice** within one second to stop everything; touching the mouse or keyboard pauses the agent.
 
 ```bash
-freefall run --live --text "search for Jev in the browser" \
+blueair run --live --text "search for Jev in the browser" \
   --provider openrouter:anthropic/claude-haiku-5.5 --decider openai:gpt-6-luna
 ```
 
 Talk instead of typing:
 
 ```bash
-freefall run --voice --provider gemini:gemini-3.1-flash-lite           # microphone
-freefall run --voice-file hello.wav --provider gemini:gemini-3.1-flash-lite
-freefall run --voice-file hola.wav --stt whisper-local --stt-language es   # voice stays on this Mac (below)
-freefall replay runs/                                                  # timing table of the last run
+blueair run --voice --provider gemini:gemini-3.1-flash-lite           # microphone
+blueair run --voice-file hello.wav --provider gemini:gemini-3.1-flash-lite
+blueair run --voice-file hola.wav --stt whisper-local --stt-language es   # voice stays on this Mac (below)
+blueair replay runs/                                                  # timing table of the last run
 ```
 
 ### Voice that stays on your Mac
@@ -346,42 +386,42 @@ cd app && ./scripts/test.sh                # use this rather than plain `swift t
 
 ## Use it from other agents (MCP)
 
-`freefall mcp` serves MCP over stdio. For HTTP, set `FREEFALL_MCP_TOKEN` to a random secret generated with `openssl rand -hex 32`, start `freefall mcp --http 127.0.0.1:8766`, and send `Authorization: Bearer <token>` on every request to `http://127.0.0.1:8766/mcp`. Put your provider keys in the environment the server starts in. If a client cannot find `freefall`, use the full path from `command -v freefall`.
+`blueair mcp` serves MCP over stdio. For HTTP, set `BLUEAIR_MCP_TOKEN` to a random secret generated with `openssl rand -hex 32`, start `blueair mcp --http 127.0.0.1:8766`, and send `Authorization: Bearer <token>` on every request to `http://127.0.0.1:8766/mcp`. Put your provider keys in the environment the server starts in. If a client cannot find `blueair`, use the full path from `command -v blueair`.
 
 Claude Code:
 
 ```bash
-claude mcp add freefall -- freefall mcp
+claude mcp add blueair -- blueair mcp
 ```
 
 Codex (`~/.codex/config.toml`):
 
 ```toml
-[mcp_servers.freefall]
-command = "freefall"
+[mcp_servers.blueair]
+command = "blueair"
 args = ["mcp"]
 ```
 
 Cursor (`.cursor/mcp.json`):
 
 ```json
-{ "mcpServers": { "freefall": { "command": "freefall", "args": ["mcp"] } } }
+{ "mcpServers": { "blueair": { "command": "blueair", "args": ["mcp"] } } }
 ```
 
 Tools:
 
 | Tool | What it does |
 |---|---|
-| `freefall_observe` | Latest screen frame plus label, mode and tasks |
-| `freefall_run_task` | Start a task (`text`, `mode`, optional `provider` and `decider`); returns a task id |
-| `freefall_task_status`, `freefall_tasks` | Follow one task or list them |
-| `freefall_act` | Send command lines, validated and passed through the safety gate |
-| `freefall_decide` | Ask the decision model typed questions about the current frame |
-| `freefall_point` | Hand one mouse step (`Click the "Apply" button`) to the optional pointer lane |
-| `freefall_stop` | Stop the planner and cancel pending commands |
-| `freefall_set_mode` | Switch between `dry-run`, `background`, `drive` and `guide` while idle |
+| `blueair_observe` | Latest screen frame plus label, mode and tasks |
+| `blueair_run_task` | Start a task (`text`, `mode`, optional `provider` and `decider`); returns a task id |
+| `blueair_task_status`, `blueair_tasks` | Follow one task or list them |
+| `blueair_act` | Send command lines, validated and passed through the safety gate |
+| `blueair_decide` | Ask the decision model typed questions about the current frame |
+| `blueair_point` | Hand one mouse step (`Click the "Apply" button`) to the optional pointer lane |
+| `blueair_stop` | Stop the planner and cancel pending commands |
+| `blueair_set_mode` | Switch between `dry-run`, `background`, `drive` and `guide` while idle |
 
-Run `freefall serve` with the app connected and the MCP server drives the app through the same brain. With no app connected, it captures the screen itself and runs in dry-run only.
+Run `blueair serve` with the app connected and the MCP server drives the app through the same brain. With no app connected, it captures the screen itself and runs in dry-run only.
 
 ## Use any model
 
@@ -497,9 +537,9 @@ For models that use a 0–1000 grid, Guide scales each point of a pen or marker 
 
 ## What leaves your computer
 
-While Freefall runs, it streams your screen to the model you pick, like other screen agents. The first time, one screen says so before any frame is sent: "Freefall sends your screen, your voice and the text of the app you are using to <provider>, while it is running." You accept it once. While it is connected, the menu bar shows what goes where: "Screen → OpenAI" while it works for you, "Shared with OpenAI when you ask" while idle, and "OpenRouter (Google model)" when a router passes your request on.
+While Blue Air runs, it streams your screen to the model you pick, like other screen agents. The first time, one screen says so before any frame is sent: "Blue Air sends your screen, your voice and the text of the app you are using to <provider>, while it is running." You accept it once. While it is connected, the menu bar shows what goes where: "Screen → OpenAI" while it works for you, "Shared with OpenAI when you ask" while idle, and "OpenRouter (Google model)" when a router passes your request on.
 
-The Windows and Linux previews do the same in the terminal. A run with `--text` prints the hosted services the brain reports and waits for Enter before the first frame; `--yes` accepts on the command line. The answer is kept in `~/.freefall/client-consent.json`, and a run that names a service you have not accepted asks again. A run without `--text` only checks the connection and sends no frame. `--fake` sends a test image, never your screen, and does not ask.
+The Windows and Linux clients do the same before sending frames: a run prints the hosted services the brain reports and waits for confirmation before the first frame (`~/.blueair/client-consent.json`, or `~/.freefall/client-consent.json` fallback), and a run naming a service you have not accepted asks again. A run without `--text` only checks the connection and sends no frame. `--fake` sends a test image, never your screen, and does not ask.
 
 | What | Whole screen (default) | Private mode (one app) |
 |---|---|---|
@@ -518,14 +558,14 @@ A local model keeps it all on your Mac. Settings > Privacy switches between the 
 
 ## Safety
 
-Freefall acts for you and stays out of your way, and you can always stop it:
+Blue Air acts for you and stays out of your way, and you can always stop it:
 
 - **Background by default in the app.** It acts in your apps while your pointer stays put. Dry-run (plans, posts nothing) and Drive (real mouse and keyboard, its own opt-in in Settings) are one click away. The command line stays dry-run unless you pass `--live` and confirm.
 - **Asks only before what you cannot undo.** Sending a message or email, deleting, purchases and payments, and entering credentials ask first, and so do quitting an app and closing a window or tab. Settings > Safety turns these confirmations off; quitting an app and closing a window or tab still ask.
 - **Esc twice stops everything.** Press it twice within one second; held keys are released. `--live` refuses to start if it cannot listen for this.
 - **Your input wins.** In the CLI and in the app's Drive and Dry-run modes, moving the mouse or typing stops the agent. In Background mode you keep working in other apps while it acts, and Esc twice still stops it. With a gamepad, head pointer or other assistive pointer, set Settings > Safety > Pointer tolerance to Assistive: pointer drift no longer counts as taking over, while a deliberate move, a click or a key still does.
 - **Passwords stay out.** Password and secure field values are never read or sent. The Mac app and the Windows and Linux X11 clients black out the visible part of password manager desktop apps (1Password, Bitwarden, KeePassXC, Dashlane, LastPass, Proton Pass, Keychain Access and the system password windows) in the frames they send, unless you turn that off. Browser extension popups and Linux Wayland are not covered.
-- **Typed text is not logged.** What Freefall types (a password, a card number, a reply) stays in memory for the running task; every log and history file keeps only its length and a kind, such as `[typed 12 chars: password]`.
+- **Typed text is not logged.** What Blue Air types (a password, a card number, a reply) stays in memory for the running task; every log and history file keeps only its length and a kind, such as `[typed 12 chars: password]`.
 - **No telemetry.** Timing logs stay on your machine under `runs/`. Frames go only to the model providers you choose; use a local model if that is not acceptable.
 - **MCP stays local.** HTTP binds to `127.0.0.1` and requires a bearer token. Anyone with the token can use the same brain and see screen images. Share it only with trusted clients.
 
@@ -537,7 +577,7 @@ Report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
 
 **Where do my keys go?** The app keeps them in your login Keychain and passes the ones the brain needs (your model's key, the Live model's key, and OpenAI's for voice) to the brain it starts, as environment variables of that one process. A brain you start yourself, and the command line, read your environment instead. Keys are never written to files or logs, and provider errors that echo a key back are scrubbed before they are shown or logged.
 
-**My Ollama-compatible endpoint requires a Bearer key.** Set `OLLAMA_API_KEY` in the environment of the process that starts the brain, and the gateway's URL in the brain's config (`~/.config/freefall/config.toml`):
+**My Ollama-compatible endpoint requires a Bearer key.** Set `OLLAMA_API_KEY` in the environment of the process that starts the brain, and the gateway's URL in the brain's config (`~/.config/blueair/config.toml`):
 
 ```toml
 [base_urls]
@@ -550,7 +590,7 @@ Replace the example URL with your gateway URL; for a gateway on another host, us
 
 **Will it take over my mouse?** Only in Drive mode, which you have to allow in Settings. Dry-run posts nothing, and Background acts in your apps while your pointer stays put. Esc twice stops everything in every mode.
 
-**What does `network (cache write failed)` mean in `freefall models`?** The list is fresh, but Freefall could not save it for offline use. Check that the `catalog` folder under your configured `data_dir` is writable, then retry with `--refresh`.
+**What does `network (cache write failed)` mean in `blueair models`?** The list is fresh, but Blue Air could not save it for offline use. Check that the `catalog` folder under your configured `data_dir` is writable, then retry with `--refresh`.
 
 **Do I need Xcode?** No. The Command Line Tools build and test everything.
 

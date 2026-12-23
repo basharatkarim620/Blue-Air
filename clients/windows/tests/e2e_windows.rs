@@ -30,8 +30,10 @@ use freefall_windows::{CLIENT_NAME, win};
 const SECRET: &str = "fixture-secret-7f3a";
 
 fn enabled() -> bool {
-    if std::env::var("FREEFALL_WINDOWS_E2E").as_deref() != Ok("1") {
-        eprintln!("skipped: set FREEFALL_WINDOWS_E2E=1 on a Windows desktop you can give to the test");
+    let on = std::env::var("BLUEAIR_WINDOWS_E2E").as_deref() == Ok("1")
+        || std::env::var("FREEFALL_WINDOWS_E2E").as_deref() == Ok("1");
+    if !on {
+        eprintln!("skipped: set BLUEAIR_WINDOWS_E2E=1 on a Windows desktop you can give to the test");
         return false;
     }
     true
@@ -69,8 +71,9 @@ fn lines(child: &mut Child) -> Receiver<String> {
 /// FREEFALL_PYTHON fails the test, so a CI step without it cannot pass by
 /// skipping.
 fn brain(script: &PathBuf) -> (Proc, String) {
-    let python = std::env::var("FREEFALL_PYTHON")
-        .expect("FREEFALL_WINDOWS_E2E=1 needs FREEFALL_PYTHON: a Python with the brain installed");
+    let python = std::env::var("BLUEAIR_PYTHON")
+        .or_else(|_| std::env::var("FREEFALL_PYTHON"))
+        .expect("BLUEAIR_WINDOWS_E2E=1 needs BLUEAIR_PYTHON (or FREEFALL_PYTHON): a Python with the brain installed");
     let root = repo();
     let data = root.join(".scratch").join("fake-brain-windows");
     std::fs::create_dir_all(&data).unwrap();
@@ -79,6 +82,7 @@ fn brain(script: &PathBuf) -> (Proc, String) {
         .args(["--provider", "fake:scripted", "--data-dir"])
         .arg(&data)
         .current_dir(&root)
+        .env("BLUEAIR_FAKE_SCRIPT_FILE", script)
         .env("FREEFALL_FAKE_SCRIPT_FILE", script)
         .env_remove("OPENAI_API_KEY")
         .env_remove("ANTHROPIC_API_KEY")
@@ -259,7 +263,7 @@ fn private_background_session_types_and_presses_through_ui_automation() {
     std::fs::write(
         &script,
         format!(
-            "type #{} \"hello from freefall\"\npress #{}\ndone \"typed and pressed\"\n",
+            "type #{} \"hello from blueair\"\npress #{}\ndone \"typed and pressed\"\n",
             field.n.unwrap(),
             button.n.unwrap()
         ),
@@ -298,7 +302,7 @@ fn private_background_session_types_and_presses_through_ui_automation() {
         .out
         .recv_timeout(Duration::from_secs(5))
         .expect("the fixture saw no press");
-    assert_eq!(pressed, "pressed name=hello from freefall");
+    assert_eq!(pressed, "pressed name=hello from blueair");
 
     // Privacy: the secret never left the client, nothing else was read.
     let mut seen = Vec::new();

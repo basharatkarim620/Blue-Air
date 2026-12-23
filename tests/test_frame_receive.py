@@ -7,10 +7,10 @@ from unittest.mock import patch
 import pytest
 from PIL import Image
 
-from freefall.capture import encode_jpeg
-from freefall.config import Config
-from freefall.privacy import FrameGuard
-from freefall.server.session import HEADER, Session
+from blueair.capture import encode_jpeg
+from blueair.config import Config
+from blueair.privacy import FrameGuard
+from blueair.server.session import HEADER, Session
 
 
 @pytest.fixture

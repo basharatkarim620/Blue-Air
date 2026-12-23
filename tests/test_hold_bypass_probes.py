@@ -15,12 +15,12 @@ import pytest
 
 from brain_host import as_brain_host
 
-from freefall.commands import parse_line
-from freefall.config import Config
-from freefall.decide.fake import FakeDecider
-from freefall.safety.gate import SafetyGate
-from freefall.server.dispatch import WireGate
-from freefall.server.session import Session
+from blueair.commands import parse_line
+from blueair.config import Config
+from blueair.decide.fake import FakeDecider
+from blueair.safety.gate import SafetyGate
+from blueair.server.dispatch import WireGate
+from blueair.server.session import Session
 
 MAC_SPLITS = [
     # public #332's own cases

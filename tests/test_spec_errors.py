@@ -7,10 +7,10 @@ plain ValueError and only ConfigError is reported as `error: ...`.
 
 import pytest
 
-from freefall.cli import main
-from freefall.config import ConfigError
-from freefall.decide import get_decider
-from freefall.providers import get_provider
+from blueair.cli import main
+from blueair.config import ConfigError
+from blueair.decide import get_decider
+from blueair.providers import get_provider
 
 
 @pytest.mark.parametrize("spec", ["nonsense", ":", ":gpt", "open router:gpt"])

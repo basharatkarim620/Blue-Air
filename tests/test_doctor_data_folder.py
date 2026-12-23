@@ -13,10 +13,10 @@ import stat
 
 import pytest
 
-from freefall import datadir
-from freefall.app_notes import AppNotes
-from freefall.clock import SessionClock
-from freefall.telemetry import Telemetry
+from blueair import datadir
+from blueair.app_notes import AppNotes
+from blueair.clock import SessionClock
+from blueair.telemetry import Telemetry
 
 
 def joined(lines: list[str]) -> str:
@@ -48,7 +48,7 @@ def test_a_notes_file_that_cannot_be_read_is_named(tmp_path):
     (tmp_path / "app-notes.json").write_text('{"version": 1, "apps": {"Mail": [')
     text = joined(datadir.report(tmp_path))
     assert "app-notes.json" in text
-    assert "freefall notes clear" in text
+    assert "blueair notes clear" in text
 
 
 def test_a_task_store_that_is_not_a_database_is_named(tmp_path):

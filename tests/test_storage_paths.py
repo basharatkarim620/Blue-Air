@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from freefall import cli
-from freefall.config import ConfigError, load_config
+from blueair import cli
+from blueair.config import ConfigError, load_config
 
 
 @pytest.mark.parametrize("name", ["data_dir", "runs_dir"])

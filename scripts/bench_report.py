@@ -278,7 +278,7 @@ def changes(step: Step, data: dict, before: dict) -> list[str]:
     return out
 
 
-PICKS = ROOT / "src/freefall/model_picks.json"
+PICKS = ROOT / "src/blueair/model_picks.json"
 ROUTES = ("openai", "anthropic", "openrouter", "gemini", "chatgpt", "ollama")
 
 

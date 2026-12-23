@@ -1,6 +1,6 @@
 import pytest
 
-from freefall.config import ConfigError, load_config
+from blueair.config import ConfigError, load_config
 
 
 @pytest.mark.parametrize(

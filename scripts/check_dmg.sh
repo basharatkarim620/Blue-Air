@@ -55,10 +55,10 @@ LEAKS="$(grep -r -l -a -F -e "$ROOT" "$APP" 2>/dev/null | head -5 || true)"
 RUNTIME="$APP/Contents/Resources/brain/python"
 OWN_PKG=""
 OWN_DIST=""
-for d in "$RUNTIME"/lib/python3*/site-packages/freefall; do [ -d "$d" ] && OWN_PKG="$d"; done
-for d in "$RUNTIME"/lib/python3*/site-packages/freefall-*.dist-info; do [ -d "$d" ] && OWN_DIST="$d"; done
-[ -n "$OWN_PKG" ] || fail "no brain package (site-packages/freefall) inside the app"
-[ -n "$OWN_DIST" ] || fail "no freefall dist-info in the app's site-packages"
+for d in "$RUNTIME"/lib/python3*/site-packages/blueair; do [ -d "$d" ] && OWN_PKG="$d"; done
+for d in "$RUNTIME"/lib/python3*/site-packages/blueair-*.dist-info; do [ -d "$d" ] && OWN_DIST="$d"; done
+[ -n "$OWN_PKG" ] || fail "no brain package (site-packages/blueair) inside the app"
+[ -n "$OWN_DIST" ] || fail "no blueair dist-info in the app's site-packages"
 LEAKS="$({
   find "$APP" -path "$RUNTIME" -prune -o -type f -exec grep -l -a -F -e "$HOME" -e "$HOME_P" {} +
   grep -r -l -a -F -e "$HOME" -e "$HOME_P" "$OWN_PKG" "$OWN_DIST"

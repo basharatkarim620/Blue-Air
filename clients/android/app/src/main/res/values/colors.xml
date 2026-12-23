@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="obsidian_bg">#0B1020</color>
+    <color name="obsidian_surface">#131B2E</color>
+    <color name="sky_accent">#38BDF8</color>
+    <color name="stop_red">#EF4444</color>
+</resources>

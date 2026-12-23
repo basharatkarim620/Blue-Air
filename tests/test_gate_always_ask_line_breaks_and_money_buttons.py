@@ -21,10 +21,10 @@ import json
 
 import pytest
 
-from freefall.commands import parse_line
-from freefall.decide.fake import FakeDecider
-from freefall.elements import parse_table
-from freefall.safety.gate import SafetyGate
+from blueair.commands import parse_line
+from blueair.decide.fake import FakeDecider
+from blueair.elements import parse_table
+from blueair.safety.gate import SafetyGate
 
 from brain_host import as_brain_host
 from gate_replay_cases import PLATFORMS, element

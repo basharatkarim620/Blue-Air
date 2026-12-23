@@ -14,13 +14,13 @@ import re
 
 import pytest
 
-from freefall.commands import parse_line
-from freefall.decide import base as q
-from freefall.decide.fake import FakeDecider
-from freefall.decide import local
-from freefall.decide.local import LocalDecider, risky
-from freefall.elements import parse_table
-from freefall.safety.gate import SafetyGate
+from blueair.commands import parse_line
+from blueair.decide import base as q
+from blueair.decide.fake import FakeDecider
+from blueair.decide import local
+from blueair.decide.local import LocalDecider, risky
+from blueair.elements import parse_table
+from blueair.safety.gate import SafetyGate
 
 from test_elements import payload
 from brain_host import as_brain_host

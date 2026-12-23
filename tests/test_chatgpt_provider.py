@@ -20,13 +20,13 @@ from PIL import Image
 from websockets.asyncio.client import unix_connect
 from websockets.asyncio.server import unix_serve
 
-from freefall.cli import _key_vendor, chatgpt_plan_check
-from freefall.config import Config
-from freefall.providers import chatgpt, get_provider
-from freefall.providers.base import Message, ProviderError
-from freefall.server import Hub
-from freefall.server.session import HEADER
-from freefall.types import Frame
+from blueair.cli import _key_vendor, chatgpt_plan_check
+from blueair.config import Config
+from blueair.providers import chatgpt, get_provider
+from blueair.providers.base import Message, ProviderError
+from blueair.server import Hub
+from blueair.server.session import HEADER
+from blueair.types import Frame
 
 STUB = Path(__file__).with_name("codex_stub.py")
 MSGS = [Message("system", "SYSTEM PROMPT"), Message("user", "Task: open a new Safari tab")]
@@ -161,18 +161,18 @@ def test_relative_empty_and_current_folder_path_entries_never_run(tmp_path, monk
 
 
 def test_a_cloned_repo_config_cannot_choose_the_codex_binary(tmp_path, monkeypatch, capsys):
-    import freefall.config as config
+    import blueair.config as config
 
     planted = make_exe(tmp_path / "repo/tools/codex")
     monkeypatch.setattr(config, "CONFIG_PATHS", [tmp_path / "none.toml", config.CWD_CONFIG])
     monkeypatch.chdir(tmp_path / "repo")
-    (tmp_path / "repo/freefall.toml").write_text(
+    (tmp_path / "repo/blueair.toml").write_text(
         f'codex_bin = {json.dumps(str(planted))}\ncodex_effort = "medium"\n', encoding="utf-8"
     )
     cfg = config.load_config()
     assert cfg.codex_bin == "" and cfg.codex_effort == "medium"  # harmless settings still apply
     assert "codex_bin" in capsys.readouterr().err
-    assert config.load_config(tmp_path / "repo/freefall.toml").codex_bin == str(planted)  # explicit --config
+    assert config.load_config(tmp_path / "repo/blueair.toml").codex_bin == str(planted)  # explicit --config
 
 
 @posix_only
@@ -506,7 +506,7 @@ def test_tool_call_lines_stream_out_and_codex_gets_an_answer():
                 **note(
                     "item/tool/call",
                     callId="c",
-                    tool="freefall_commands",
+                    tool="blueair_commands",
                     arguments={"lines": ["press cmd+t", 'done "ok"']},
                 ),
             }
@@ -523,7 +523,7 @@ def test_tool_call_lines_stream_out_and_codex_gets_an_answer():
     assert answer["result"]["success"] is True and answer["result"]["contentItems"][0]["type"] == "inputText"
     start = next(m for m in t.sent if m.get("method") == "thread/start")["params"]
     assert start["sandbox"] == "read-only" and start["approvalPolicy"] == "never" and start["ephemeral"] is True
-    assert [tool["name"] for tool in start["dynamicTools"]] == ["freefall_commands"]
+    assert [tool["name"] for tool in start["dynamicTools"]] == ["blueair_commands"]
     init = next(m for m in t.sent if m.get("method") == "initialize")["params"]
     assert init["capabilities"] == {"experimentalApi": True}
     assert not any(m.get("method") == "turn/interrupt" for m in t.sent)  # completed turns are not interrupted
@@ -577,7 +577,7 @@ def test_a_cancel_that_lands_as_a_message_arrives_still_cancels_the_turn():
         await t.from_codex.put(
             {
                 "id": 7,
-                **note("item/tool/call", callId="c", tool="freefall_commands", arguments={"lines": ['done "ok"']}),
+                **note("item/tool/call", callId="c", tool="blueair_commands", arguments={"lines": ['done "ok"']}),
             }
         )
 
@@ -705,7 +705,7 @@ def test_stopping_mid_turn_interrupts_codex():
         await t.from_codex.put(
             {
                 "id": 7,
-                **note("item/tool/call", callId="c", tool="freefall_commands", arguments={"lines": ["press cmd+t"]}),
+                **note("item/tool/call", callId="c", tool="blueair_commands", arguments={"lines": ["press cmd+t"]}),
             }
         )
 

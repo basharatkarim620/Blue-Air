@@ -15,13 +15,13 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-from freefall.commands import parse_line
-from freefall.config import Config
-from freefall.decide.fake import FakeDecider
-from freefall.elements import parse_table
-from freefall.safety import gate as gate_mod
-from freefall.safety.gate import SafetyGate, Verdict
-from freefall.server import Hub
+from blueair.commands import parse_line
+from blueair.config import Config
+from blueair.decide.fake import FakeDecider
+from blueair.elements import parse_table
+from blueair.safety import gate as gate_mod
+from blueair.safety.gate import SafetyGate, Verdict
+from blueair.server import Hub
 
 from brain_host import as_brain_host
 from test_server import ack, frame, send, until

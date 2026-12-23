@@ -22,11 +22,11 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from freefall.brain import RunResult
-from freefall.config import Config
-from freefall.server import Hub
-from freefall.server.session import Session
-from freefall.tasks import TaskStore
+from blueair.brain import RunResult
+from blueair.config import Config
+from blueair.server import Hub
+from blueair.server.session import Session
+from blueair.tasks import TaskStore
 
 
 def finish(session, task, status, summary):
@@ -145,7 +145,7 @@ def test_activating_a_second_task_queues_the_first_in_one_step():
 
 
 def test_a_zero_random_block_still_starts_ids_at_one(monkeypatch):
-    import freefall.server as server
+    import blueair.server as server
 
     monkeypatch.setattr(server, "_PROCESS_TASK_BASE", 0)
     monkeypatch.setattr(server, "_HUB_TASK_BLOCKS", iter([0]))

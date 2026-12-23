@@ -13,12 +13,12 @@ import asyncio
 import pytest
 from test_ptt_overlay_fits import VOICED, _listen, _Raises, _Says
 
-from freefall.audio import local_speech
-from freefall.audio.local_speech import LocalSpeechError
-from freefall.audio.stt import AudioTooLong, MissingSTTKey, SpeechOff
-from freefall.config import Config
-from freefall.server import session as session_mod
-from freefall.server.session import Session
+from blueair.audio import local_speech
+from blueair.audio.local_speech import LocalSpeechError
+from blueair.audio.stt import AudioTooLong, MissingSTTKey, SpeechOff
+from blueair.config import Config
+from blueair.server import session as session_mod
+from blueair.server.session import Session
 
 
 def _route(monkeypatch, configured, local=None, downloaded="parakeet:v3"):

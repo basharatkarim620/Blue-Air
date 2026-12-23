@@ -3,9 +3,9 @@
 import httpx
 import pytest
 
-from freefall import cli
-from freefall.cli import doctor_fixes, main
-from freefall.config import Config
+from blueair import cli
+from blueair.cli import doctor_fixes, main
+from blueair.config import Config
 
 ALL_OK = [
     ("Screen Recording", "ok", ""),

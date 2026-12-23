@@ -18,9 +18,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent))
 
 from fake_github import FakeGitHub, keygen, keys_json, manifest_for, sign, write_release  # noqa: E402
-from freefall import update  # noqa: E402
-from freefall.cli import build_parser, main  # noqa: E402
-from freefall.update import Feed, UpdateError  # noqa: E402
+from blueair import update  # noqa: E402
+from blueair.cli import build_parser, main  # noqa: E402
+from blueair.update import Feed, UpdateError  # noqa: E402
 
 DMG = b"fake dmg bytes " * 1000
 
@@ -96,7 +96,7 @@ def test_newest_of_several_picked_and_bad_tags_skipped(gh, feed_dir, key):
             "tag_name": "v9.0.0-beta",
             "draft": False,
             "prerelease": False,
-            "assets": [{"name": "freefall-update.json"}, {"name": "freefall-update.json.sig"}],
+            "assets": [{"name": "blueair-update.json"}, {"name": "blueair-update.json.sig"}],
         }
     )
     listing.append({"tag_name": "v8.0.0", "draft": False, "prerelease": False, "assets": []})  # no manifest
@@ -132,9 +132,9 @@ def test_invalid_signature_refused(gh, feed_dir, key):
 def test_tampered_manifest_refused(gh, feed_dir, key):
     priv, keys = key
     d = release(feed_dir, "0.3.0", priv)
-    m = (d / "freefall-update.json").read_bytes()
-    (d / "freefall-update.json").write_bytes(m.replace(hashlib.sha256(DMG).hexdigest().encode(), b"0" * 64))
-    with pytest.raises(UpdateError, match="not signed by Freefall"):
+    m = (d / "blueair-update.json").read_bytes()
+    (d / "blueair-update.json").write_bytes(m.replace(hashlib.sha256(DMG).hexdigest().encode(), b"0" * 64))
+    with pytest.raises(UpdateError, match="not signed by Blue Air"):
         update.check("0.2.0", "macos-arm64", feed(gh, keys))
 
 
@@ -144,7 +144,7 @@ def test_wrong_key_refused(gh, feed_dir, key, tmp_path):
     other = tmp_path / "other.json"
     other.write_text(keys_json(other_pub))
     release(feed_dir, "0.3.0", priv)
-    with pytest.raises(UpdateError, match="not signed by Freefall"):
+    with pytest.raises(UpdateError, match="not signed by Blue Air"):
         update.check("0.2.0", "macos-arm64", feed(gh, other))
 
 
@@ -294,7 +294,7 @@ def test_requests_carry_no_cookies_auth_or_body(gh, feed_dir, key, tmp_path, mon
     for method, _path, headers, body in gh.requests:
         assert method == "GET" and body == 0
         assert {h.lower() for h in headers} == {"host", "accept", "user-agent"}, headers
-        assert headers["User-Agent"] == "Freefall-update-check"
+        assert headers["User-Agent"] == "BlueAir-update-check"
     assert gh.requests[0][1] == f"/api/repos/{update.FEED_REPO}/releases?per_page=20"
 
 
@@ -375,7 +375,7 @@ def test_download_reports_a_unicode_path_once(monkeypatch, encoding, as_json):
         assert json.loads(output) == result
     else:
         shown = path.replace("李", r"\u674e") if encoding == "cp1252" else path
-        assert output.splitlines() == [f"Freefall 0.3.0 downloaded and verified: {shown}"]
+        assert output.splitlines() == [f"Blue Air 0.3.0 downloaded and verified: {shown}"]
 
 
 def test_update_failure_keeps_its_exit_code_on_a_windows_pipe(monkeypatch):

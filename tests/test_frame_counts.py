@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from freefall import cli
-from freefall.config import load_config
+from blueair import cli
+from blueair.config import load_config
 
 
 @pytest.mark.parametrize(

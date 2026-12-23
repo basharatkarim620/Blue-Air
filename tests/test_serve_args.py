@@ -7,7 +7,7 @@ command in a Python stack instead of naming the value that was wrong.
 
 import pytest
 
-from freefall.cli import main
+from blueair.cli import main
 
 
 @pytest.mark.parametrize("port", ["-1", "99999", "65536"])

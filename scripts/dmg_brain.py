@@ -304,14 +304,14 @@ def write_lock(root: Path = ROOT, target: str = "macos") -> None:
     log(f"wrote {lock_file.relative_to(root)} ({len(pins)} packages with hashes)")
 
 
-def check_report(report: dict, pins: dict[str, str], project: str = "freefall") -> list[dict]:
+def check_report(report: dict, pins: dict[str, str], project: str = "blueair") -> list[dict]:
     """Every distribution pip installed must be an exact pin (or the brain
     itself). Returns name, version and archive hash for the manifest."""
     rows, bad = [], []
     for item in report.get("install", []):
         meta = item["metadata"]
         name, version = _norm(meta["name"]), meta["version"]
-        if name == project:
+        if name in (project, "freefall"):
             continue
         if pins.get(name) != version:
             bad.append(f"{name}=={version} (pinned: {pins.get(name, 'not pinned')})")
@@ -490,7 +490,7 @@ def stage(app: Path, cache: Path, root: Path = ROOT) -> Path:
     manifest = {
         "runtime": dict(RUNTIME, url=RUNTIME_URL),
         "python": PY_REL,
-        "freefall": {"version": _project_version(root), "commit": git_head(root)},
+        "blueair": {"version": _project_version(root), "commit": git_head(root)},
         "dependencies": rows,
     }
     (brain / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -532,7 +532,7 @@ def leak_needles(root: Path = ROOT, home: str | None = None) -> list[bytes]:
 
 
 # The brain's own import package inside the bundled runtime's site-packages.
-PACKAGE = "freefall"
+PACKAGE = "blueair"
 
 
 def _files(top: Path) -> list[Path]:
@@ -552,7 +552,7 @@ def own_files(app: Path) -> list[Path]:
     binaries = [p for p in outside if contents / "MacOS" in p.parents]
     sites = sorted(runtime.glob("lib/python*/site-packages"))
     package = [p for s in sites for p in _files(s / PACKAGE)]
-    dist = [p for s in sites for d in sorted(s.glob("freefall-*.dist-info")) for p in _files(d)]
+    dist = [p for s in sites for d in sorted(s.glob("blueair-*.dist-info")) for p in _files(d)]
     missing = [
         name
         for name, group in (
@@ -583,8 +583,8 @@ def leaks(app: Path, needles: list[bytes], own_needles: list[bytes] | None = Non
 
 SMOKE_IMPORTS = (
     "sys",
-    "freefall.cli",
-    "freefall.server",
+    "blueair.cli",
+    "blueair.server",
     "websockets",
     "PIL",
     "mss",
@@ -692,9 +692,12 @@ def plan(env: dict[str, str]) -> dict:
     or FREEFALL_NOTARY_KEY, FREEFALL_NOTARY_KEY_ID, FREEFALL_NOTARY_ISSUER
                              an App Store Connect API key file (.p8), its key id and issuer id
     """
-    identity = env.get("FREEFALL_SIGN_ID", "").strip()
-    profile = env.get("FREEFALL_NOTARY_PROFILE", "").strip()
-    key = [env.get(k, "").strip() for k in ("FREEFALL_NOTARY_KEY", "FREEFALL_NOTARY_KEY_ID", "FREEFALL_NOTARY_ISSUER")]
+    identity = (env.get("BLUEAIR_SIGN_ID") or env.get("FREEFALL_SIGN_ID") or "").strip()
+    profile = (env.get("BLUEAIR_NOTARY_PROFILE") or env.get("FREEFALL_NOTARY_PROFILE") or "").strip()
+    key = [
+        (env.get(f"BLUEAIR_{k}") or env.get(f"FREEFALL_{k}") or "").strip()
+        for k in ("NOTARY_KEY", "NOTARY_KEY_ID", "NOTARY_ISSUER")
+    ]
     notary: list[str] = []
     missing: list[str] = []
     if profile:

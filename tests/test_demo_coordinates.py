@@ -4,10 +4,10 @@ import asyncio
 
 import pytest
 
-from freefall.capture.gate import fit_size
-from freefall.commands import Command, parse_all
-from freefall.providers.fake import DEMO_SCRIPT, FakeProvider, create
-from freefall.types import Frame
+from blueair.capture.gate import fit_size
+from blueair.commands import Command, parse_all
+from blueair.providers.fake import DEMO_SCRIPT, FakeProvider, create
+from blueair.types import Frame
 
 
 def reply(provider, *images):
