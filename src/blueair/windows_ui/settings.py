@@ -256,7 +256,7 @@ class SettingsState:
 
     # Voice & ElevenLabs (API key is NEVER stored here or in config.toml)
     tts_enabled: bool = True
-    tts_voice_id: str = "anika"
+    tts_voice_id: str = "neha"
     tts_model_id: str = "eleven_flash_v2_5"
     tts_stability: float = 0.45
     tts_similarity: float = 0.78
@@ -354,7 +354,7 @@ def load_settings_state(config_path: Path | None = None) -> SettingsState:
     state = SettingsState(
         stt_language=getattr(cfg, "stt_language", ""),
         tts_enabled=getattr(cfg, "tts", "elevenlabs") != "off",
-        tts_voice_id=getattr(cfg, "tts_voice_id", "") or "anika",
+        tts_voice_id=getattr(cfg, "tts_voice_id", "") or "neha",
         tts_model_id=getattr(cfg, "tts_model_id", "") or "eleven_flash_v2_5",
         tts_stability=float(getattr(cfg, "tts_stability", 0.45)),
         tts_similarity=float(getattr(cfg, "tts_similarity", 0.78)),
@@ -1067,7 +1067,7 @@ class SettingsWindow:
         self.state.stt_language = self.lang_var.get()
         self.state.ptt_hotkey = self.hotkey_var.get()
         self.state.tts_enabled = bool(self.tts_enabled_var.get())
-        self.state.tts_voice_id = self.voice_id_var.get().strip() or "anika"
+        self.state.tts_voice_id = self.voice_id_var.get().strip() or "neha"
         self.state.tts_model_id = self.tts_model_var.get().strip() or "eleven_flash_v2_5"
         self.state.provider = self.provider_var.get().strip()
         self.state.stt = self.stt_var.get().strip()

@@ -100,7 +100,7 @@ data class BlueAirUiState(
     val isListening: Boolean = false,
     val isSpeaking: Boolean = false,
     val speechLanguage: SpeechLanguage = SpeechLanguage.AUTO,
-    val voicePresetOrId: String = "anika",
+    val voicePresetOrId: String = "neha",
     val elevenLabsEnabled: Boolean = true,
     val elevenLabsKeyConfigured: Boolean = false,
     val timeline: List<TimelineEntry> = emptyList(),

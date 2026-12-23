@@ -22,7 +22,7 @@ from ..redact import redact
 
 log = logging.getLogger("blueair.audio.tts")
 
-DEFAULT_VOICE_PRESET = "anika"
+DEFAULT_VOICE_PRESET = "neha"
 DEFAULT_OUTPUT_FORMAT = "pcm_24000"
 DEFAULT_SAMPLE_RATE = 24000
 

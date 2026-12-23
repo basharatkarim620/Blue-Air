@@ -51,8 +51,8 @@ class BlueAirPreferences(context: Context) {
         set(value) = prefs.edit().putString(KEY_LANGUAGE, value.code).apply()
 
     var voicePresetOrId: String
-        get() = prefs.getString(KEY_VOICE_PRESET, "anika") ?: "anika"
-        set(value) = prefs.edit().putString(KEY_VOICE_PRESET, value.trim().ifEmpty { "anika" }).apply()
+        get() = prefs.getString(KEY_VOICE_PRESET, "neha") ?: "neha"
+        set(value) = prefs.edit().putString(KEY_VOICE_PRESET, value.trim().ifEmpty { "neha" }).apply()
 
     var elevenLabsEnabled: Boolean
         get() = prefs.getBoolean(KEY_ELEVENLABS_ENABLED, true)

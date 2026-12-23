@@ -108,7 +108,13 @@ class LinkClient(
 
         val normalizedUrl = normalizeLinkUrl(url)
         lastUrl = normalizedUrl
-        val request = Request.Builder().url(normalizedUrl).build()
+        val request = try {
+            Request.Builder().url(normalizedUrl).build()
+        } catch (t: Throwable) {
+            listener.onError(LinkErrorPayload("invalid_address", "Check the PC address and port. Use an IP such as 192.168.1.20."))
+            listener.onDisconnected("Invalid PC address")
+            return
+        }
 
         val ws = okHttpClient.newWebSocket(request, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
