@@ -235,6 +235,8 @@ private fun MainAppScaffold(
                     onTestVoice = { viewModel.testElevenLabsVoice() },
                     onStopVoice = { viewModel.voicePlayback.bargeIn() },
                     onUpdateBrainUrl = { viewModel.updateBrainUrl(it) },
+                    onUpdateServerConfig = { mode, url -> viewModel.updateServerConfig(mode, url) },
+                    onCheckCloudHealth = { viewModel.checkCloudHealth() },
                 )
             }
         }

@@ -13,6 +13,7 @@ import com.blueair.android.audio.SpeechLanguage
 import com.blueair.android.audio.VoiceCaptureManager
 import com.blueair.android.audio.VoicePlaybackManager
 import com.blueair.android.capture.ScreenCaptureService
+import com.blueair.android.cloud.CloudSyncClient
 import com.blueair.android.link.DeviceTarget
 import com.blueair.android.link.DiscoveredPeer
 import com.blueair.android.link.LinkClient
@@ -87,6 +88,9 @@ data class BlueAirUiState(
     val brainConnected: Boolean = false,
     val brainLabel: String = "Idle",
     val brainUrl: String = ProtocolEvents.DEFAULT_URL,
+    val apiBaseUrl: String = CloudSyncClient.DEFAULT_API_BASE_URL,
+    val serverMode: String = "lan",
+    val cloudStatus: String = "Ready",
     val sessionId: String? = null,
     val mode: String = ProtocolModes.DRY_RUN,
     val driveConsent: Boolean = false,
@@ -131,6 +135,8 @@ class BlueAirViewModel(application: Application) : AndroidViewModelCompat(applic
     private val _uiState = MutableStateFlow(
         BlueAirUiState(
             brainUrl = prefs.brainUrl,
+            apiBaseUrl = prefs.apiBaseUrl,
+            serverMode = prefs.serverMode,
             speechLanguage = prefs.speechLanguage,
             voicePresetOrId = prefs.voicePresetOrId,
             elevenLabsEnabled = prefs.elevenLabsEnabled,
@@ -151,9 +157,11 @@ class BlueAirViewModel(application: Application) : AndroidViewModelCompat(applic
     private var confirmTimerJob: Job? = null
     private var sayFallbackJob: Job? = null
 
+    val cloudSync = CloudSyncClient()
     val linkDiscovery = LinkDiscovery(appContext, scope)
 
     val voicePlayback = VoicePlaybackManager(
+        context = appContext,
         scope = scope,
         onSpeakingChanged = { speaking ->
             _uiState.update { it.copy(isSpeaking = speaking) }
@@ -249,7 +257,7 @@ class BlueAirViewModel(application: Application) : AndroidViewModelCompat(applic
                 }
                 val state = _uiState.value
                 val apiKey = secrets.elevenLabsApiKey
-                if (state.elevenLabsEnabled && apiKey.isNotBlank()) {
+                if (state.elevenLabsEnabled) {
                     sayFallbackJob?.cancel()
                     val triggerAt = System.currentTimeMillis()
                     sayFallbackJob = scope.launch {
@@ -326,6 +334,9 @@ class BlueAirViewModel(application: Application) : AndroidViewModelCompat(applic
                         linkedPcName = response.deviceName.ifBlank { it.linkedPcName.ifBlank { "Windows PC" } },
                         statusBanner = "Paired with ${response.deviceName.ifBlank { "Windows PC" }}",
                     )
+                }
+                if (response.ok && response.paired && _uiState.value.brainUrl.isNotBlank()) {
+                    scope.launch(Dispatchers.Main.immediate) { connectBrain(_uiState.value.brainUrl) }
                 }
             }
 
@@ -691,6 +702,31 @@ class BlueAirViewModel(application: Application) : AndroidViewModelCompat(applic
         _uiState.update { it.copy(brainUrl = prefs.brainUrl) }
     }
 
+    fun updateServerConfig(mode: String, apiBaseUrl: String) {
+        prefs.serverMode = mode
+        prefs.apiBaseUrl = apiBaseUrl
+        _uiState.update {
+            it.copy(
+                serverMode = prefs.serverMode,
+                apiBaseUrl = prefs.apiBaseUrl,
+            )
+        }
+    }
+
+    fun checkCloudHealth() {
+        val url = _uiState.value.apiBaseUrl
+        _uiState.update { it.copy(cloudStatus = "Checking...") }
+        scope.launch {
+            val res = cloudSync.checkHealth(url)
+            if (res.ok) {
+                val label = "Online (${res.service.ifEmpty { "blueair-relay" }} v${res.version.ifEmpty { "0.3.0" }})"
+                _uiState.update { it.copy(cloudStatus = label, statusBanner = "Cloud relay $label") }
+            } else {
+                _uiState.update { it.copy(cloudStatus = "Offline: ${res.error}", statusBanner = res.error) }
+            }
+        }
+    }
+
     fun applyPairingUri(rawUri: String) {
         PairingUriParser.parse(rawUri).onSuccess { info ->
             updateLinkConnectionInputs(info.host, info.port, info.pin, info.relayUrl)
@@ -754,6 +790,11 @@ class BlueAirViewModel(application: Application) : AndroidViewModelCompat(applic
             return
         }
         val wsUrl = info.webSocketUrl(preferRelay = state.preferRelay)
+        if (!state.preferRelay && info.host.isNotBlank()) {
+            val brainUrl = "ws://${info.host}:8765/v1/session"
+            prefs.brainUrl = brainUrl
+            _uiState.update { it.copy(brainUrl = brainUrl) }
+        }
         val cachedToken = secrets.linkSessionToken
         if (info.pin.isNotBlank()) {
             if (!PairingUriParser.isValidPin(info.pin)) {

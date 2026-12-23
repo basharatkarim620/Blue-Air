@@ -3,6 +3,7 @@ package com.blueair.android.prefs
 import android.content.Context
 import android.content.SharedPreferences
 import com.blueair.android.audio.SpeechLanguage
+import com.blueair.android.cloud.CloudSyncClient
 import com.blueair.android.protocol.ProtocolEvents
 
 class BlueAirPreferences(context: Context) {
@@ -10,6 +11,8 @@ class BlueAirPreferences(context: Context) {
         private const val PREFS_NAME = "blueair_settings"
 
         private const val KEY_BRAIN_URL = "brain_url"
+        private const val KEY_API_BASE_URL = "api_base_url"
+        private const val KEY_SERVER_MODE = "server_mode"
         private const val KEY_LANGUAGE = "speech_language"
         private const val KEY_VOICE_PRESET = "voice_preset_or_id"
         private const val KEY_ELEVENLABS_ENABLED = "elevenlabs_enabled"
@@ -27,6 +30,21 @@ class BlueAirPreferences(context: Context) {
     var brainUrl: String
         get() = prefs.getString(KEY_BRAIN_URL, ProtocolEvents.DEFAULT_URL) ?: ProtocolEvents.DEFAULT_URL
         set(value) = prefs.edit().putString(KEY_BRAIN_URL, value.trim().ifEmpty { ProtocolEvents.DEFAULT_URL }).apply()
+
+    var apiBaseUrl: String
+        get() = prefs.getString(KEY_API_BASE_URL, CloudSyncClient.DEFAULT_API_BASE_URL)
+            ?: CloudSyncClient.DEFAULT_API_BASE_URL
+        set(value) = prefs.edit().putString(
+            KEY_API_BASE_URL,
+            value.trim().trimEnd('/').ifEmpty { CloudSyncClient.DEFAULT_API_BASE_URL },
+        ).apply()
+
+    var serverMode: String
+        get() = prefs.getString(KEY_SERVER_MODE, "lan") ?: "lan"
+        set(value) {
+            val clean = value.trim().lowercase().takeIf { it in setOf("cloud", "lan", "local") } ?: "lan"
+            prefs.edit().putString(KEY_SERVER_MODE, clean).apply()
+        }
 
     var speechLanguage: SpeechLanguage
         get() = SpeechLanguage.fromCode(prefs.getString(KEY_LANGUAGE, ""))

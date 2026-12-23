@@ -8,6 +8,7 @@ from contextlib import suppress
 import hmac
 import inspect
 import json
+import logging
 import os
 from pathlib import Path
 import queue
@@ -36,9 +37,10 @@ from .settings import (
     load_settings_state,
 )
 
-DEFAULT_BRAIN_HOST = "127.0.0.1"
+DEFAULT_BRAIN_HOST = "0.0.0.0"
 DEFAULT_BRAIN_PORT = 8765
 DEFAULT_LINK_PORT = 8766
+log = logging.getLogger("blueair.windows_ui")
 
 
 def _pack_media_frame(kind: int, ts: float, seq: int, payload: bytes) -> bytes:
@@ -60,6 +62,7 @@ class _EmbeddedSessionBridge:
         confirmations: bool = True,
         headless: bool = False,
         post_ui: Callable[[Callable[[], None]], None] | None = None,
+        on_say: Callable[[str], None] | None = None,
     ) -> None:
         self.url = url
         self.owner_token = owner_token
@@ -68,6 +71,7 @@ class _EmbeddedSessionBridge:
         self.confirmations = confirmations
         self.headless = headless
         self._post_ui = post_ui or (lambda fn: fn())
+        self._on_say = on_say or (lambda _text: None)
         self._ws = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._stop_event: asyncio.Event | None = None
@@ -381,6 +385,7 @@ class _EmbeddedSessionBridge:
                             txt = str(edata.get("text") or "")
                             if txt:
                                 self._ui(lambda t=txt: self.ctrl.append_transcript("agent", t))
+                                self._on_say(txt)
                         elif etype == "error":
                             msg_txt = str(edata.get("message") or edata.get("code") or "Error")
                             self._ui(lambda m=msg_txt: self.ctrl.append_transcript("error", m))
@@ -441,6 +446,10 @@ class BlueAirDesktopApp:
 
         self.audio_out: AudioOutput = create_audio_output(mock=mock_audio or headless)
         self.audio_in: AudioInput = create_audio_input(mock=mock_audio or headless)
+        backend_name = type(self.audio_in).__name__
+        log.info("Microphone backend: %s", backend_name)
+        if backend_name == "MockAudioInput" and not (mock_audio or headless):
+            log.warning("No microphone backend available; install the voice extra and check Windows microphone permissions")
         self.speech_ctrl: Any = self._init_speech_controller()
         self.link_server: Any = None
         self.mdns: Any = None
@@ -802,7 +811,9 @@ class BlueAirDesktopApp:
         ) as ws_server:
             if ws_server.sockets:
                 self.bound_port = ws_server.sockets[0].getsockname()[1]
-            url = f"ws://{self.host}:{self.bound_port}/v1/session"
+            # Keep the desktop UI client local while allowing the paired phone to
+            # reach the authenticated Brain Hub over the LAN.
+            url = f"ws://127.0.0.1:{self.bound_port}/v1/session"
             self.bridge = _EmbeddedSessionBridge(
                 url,
                 self._owner_token,
@@ -811,6 +822,9 @@ class BlueAirDesktopApp:
                 confirmations=self.settings.confirmations,
                 headless=self.headless,
                 post_ui=self._post_ui,
+                on_say=lambda text: self.speech_ctrl.start_speaking(
+                    text, local_sink=self.audio_out.write, language=self.settings.stt_language
+                ) if self.speech_ctrl is not None else None,
             )
             await self._start_link_services()
             self._started.set()

@@ -23,6 +23,20 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+
+def _default_provider() -> str:
+    if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
+        return "gemini:gemini-2.5-flash"
+    return "openrouter:anthropic/claude-haiku-5.5"
+
+
+def _default_stt() -> str:
+    if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
+        return "gemini:gemini-2.5-flash"
+    if not os.environ.get("OPENAI_API_KEY"):
+        return "whisper-local"
+    return "openai:gpt-4o-mini-transcribe"
+
 # vendor -> env var names tried in order
 DEFAULT_KEY_ENVS: dict[str, list[str]] = {
     "openai": ["OPENAI_API_KEY"],
@@ -67,6 +81,11 @@ BLUEAIR_ENVS = {
     "BLUEAIR_DEXTER_URL": "dexter_url",
     "BLUEAIR_POINTER_GUARD_BOX": "pointer_guard_box",
     "BLUEAIR_DEXTER_ALLOW_CLEARTEXT": "dexter_allow_cleartext",
+    "BLUEAIR_API_URL": "api_base_url",
+    "BLUEAIR_WS_URL": "brain_ws_url",
+    "BLUEAIR_LINK_URL": "link_ws_url",
+    "BLUEAIR_SERVER_MODE": "server_mode",
+    "BLUEAIR_SUPABASE_URL": "supabase_url",
 }
 
 FREEFALL_ENVS = {
@@ -205,8 +224,8 @@ DRIVE_MAX_TURNS = 10
 
 @dataclass
 class Config:
-    provider: str = "openrouter:anthropic/claude-haiku-5.5"  # model_picks.json best overall
-    decider: str = "openai:gpt-6-luna"
+    provider: str = field(default_factory=_default_provider)
+    decider: str = field(default_factory=lambda: "openai:gpt-4o-mini" if os.environ.get("OPENAI_API_KEY") else "local")
     dry_run: bool = True
 
     # capture
@@ -272,7 +291,7 @@ class Config:
     dexter_allow_cleartext: bool = False
 
     # voice
-    stt: str = "openai:gpt-4o-mini-transcribe"  # "whisper-local" keeps the audio on this Mac
+    stt: str = field(default_factory=_default_stt)
     # Spoken language as an ISO 639-1 code ("es", "fr", "pt-BR" -> "pt"); ""
     # = detect. Sent to the transcription call and named in the planner prompt.
     stt_language: str = ""
@@ -291,6 +310,13 @@ class Config:
     tts_similarity: float = 0.78
     tts_style: float = 0.15
     tts_local_playback: bool = True
+
+    # cloud backend & multi-device relay (defaults live; overridden by env/TOML/Settings)
+    server_mode: str = "lan"  # "local" | "lan" | "cloud"
+    api_base_url: str = "https://soqgylafkwrrvlvuwbhw.supabase.co/functions/v1/blueair-relay"
+    brain_ws_url: str = ""
+    link_ws_url: str = ""
+    supabase_url: str = "https://soqgylafkwrrvlvuwbhw.supabase.co"
 
     # live mode (README: Live mode)
     live_provider: str = "gemini-live:gemini-live-1"

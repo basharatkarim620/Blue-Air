@@ -41,7 +41,7 @@ object IndianVoicePresets {
         IndianVoicePreset(
             id = "anika",
             name = "Anika",
-            voiceId = "ecp3DWciuUyW7BYM7II1",
+            voiceId = "EXAVITQu4vr4xnSDxMaL",
             gender = "Female",
             accent = "Indian English / Hindi",
             style = "Warm & clear conversational assistant",
@@ -49,7 +49,7 @@ object IndianVoicePresets {
         IndianVoicePreset(
             id = "arjun",
             name = "Arjun",
-            voiceId = "zT03pEAEi0VHKObhgDXy",
+            voiceId = "pNInz6obpgDQGcFmaJgB",
             gender = "Male",
             accent = "Indian English / Hinglish",
             style = "Calm, articulate & natural",
@@ -57,7 +57,7 @@ object IndianVoicePresets {
         IndianVoicePreset(
             id = "neha",
             name = "Neha",
-            voiceId = "1qEiC6qsybMkmnNdVMbK",
+            voiceId = "21m00Tcm4TlvDq8ikWAM",
             gender = "Female",
             accent = "Hindi / Hinglish",
             style = "Expressive & friendly",
@@ -65,7 +65,7 @@ object IndianVoicePresets {
         IndianVoicePreset(
             id = "kabir",
             name = "Kabir",
-            voiceId = "m5qndnI7u4OAdXhH0Mr5",
+            voiceId = "TxGEqnHWrfWFTfGW9XjX",
             gender = "Male",
             accent = "Indian Multilingual",
             style = "Natural & conversational",

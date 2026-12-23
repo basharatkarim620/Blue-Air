@@ -155,10 +155,10 @@ class LinkProtocolTest {
         assertEquals(SpeechLanguage.HINDI, SpeechLanguage.fromCode("hi_IN"))
         assertEquals(SpeechLanguage.AUTO, SpeechLanguage.fromCode("auto"))
 
-        assertEquals("ecp3DWciuUyW7BYM7II1", IndianVoicePresets.resolveVoiceId("anika", SpeechLanguage.HINGLISH))
-        assertEquals("zT03pEAEi0VHKObhgDXy", IndianVoicePresets.resolveVoiceId("arjun", SpeechLanguage.ENGLISH))
-        assertEquals("1qEiC6qsybMkmnNdVMbK", IndianVoicePresets.resolveVoiceId("neha", SpeechLanguage.HINDI))
-        assertEquals("m5qndnI7u4OAdXhH0Mr5", IndianVoicePresets.resolveVoiceId("kabir", SpeechLanguage.ENGLISH))
+        assertEquals("EXAVITQu4vr4xnSDxMaL", IndianVoicePresets.resolveVoiceId("anika", SpeechLanguage.HINGLISH))
+        assertEquals("pNInz6obpgDQGcFmaJgB", IndianVoicePresets.resolveVoiceId("arjun", SpeechLanguage.ENGLISH))
+        assertEquals("21m00Tcm4TlvDq8ikWAM", IndianVoicePresets.resolveVoiceId("neha", SpeechLanguage.HINDI))
+        assertEquals("TxGEqnHWrfWFTfGW9XjX", IndianVoicePresets.resolveVoiceId("kabir", SpeechLanguage.ENGLISH))
         assertEquals("custom_voice_123", IndianVoicePresets.resolveVoiceId("custom_voice_123", SpeechLanguage.ENGLISH))
     }
 }

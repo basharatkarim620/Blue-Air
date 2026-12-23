@@ -55,6 +55,8 @@ fun SettingsScreen(
     onTestVoice: () -> Unit,
     onStopVoice: () -> Unit,
     onUpdateBrainUrl: (String) -> Unit,
+    onUpdateServerConfig: (String, String) -> Unit = { _, _ -> },
+    onCheckCloudHealth: () -> Unit = {},
 ) {
     var apiKeyInput by remember { mutableStateOf("") }
     var showApiKey by remember { mutableStateOf(false) }
@@ -68,6 +70,8 @@ fun SettingsScreen(
         )
     }
     var brainUrlInput by remember(state.brainUrl) { mutableStateOf(state.brainUrl) }
+    var apiBaseUrlInput by remember(state.apiBaseUrl) { mutableStateOf(state.apiBaseUrl) }
+    var serverModeInput by remember(state.serverMode) { mutableStateOf(state.serverMode) }
 
     LazyColumn(
         modifier = Modifier
@@ -78,7 +82,29 @@ fun SettingsScreen(
     ) {
         item {
             ObsidianCard {
-                Text("Brain Connection", style = MaterialTheme.typography.titleMedium)
+                Text("Server & Cloud Connection", style = MaterialTheme.typography.titleMedium)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    listOf("cloud" to "Cloud", "lan" to "LAN", "local" to "Local").forEach { (id, title) ->
+                        FilterChip(
+                            selected = serverModeInput == id,
+                            onClick = {
+                                serverModeInput = id
+                                onUpdateServerConfig(id, apiBaseUrlInput)
+                            },
+                            label = { Text(title) },
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = apiBaseUrlInput,
+                    onValueChange = { apiBaseUrlInput = it },
+                    label = { Text("Cloud API / Relay Base URL") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                )
                 OutlinedTextField(
                     value = brainUrlInput,
                     onValueChange = { brainUrlInput = it },
@@ -86,12 +112,34 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
-                Button(
-                    onClick = { onUpdateBrainUrl(brainUrlInput) },
-                    colors = ButtonDefaults.buttonColors(containerColor = BlueAirColors.SkyAccent),
+                Text(
+                    text = "Cloud Status: ${state.cloudStatus}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = BlueAirColors.SkySoft,
+                )
+                Row(
                     modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text("Save Brain URL", color = BlueAirColors.ObsidianBg, fontWeight = FontWeight.Bold)
+                    Button(
+                        onClick = {
+                            onUpdateServerConfig(serverModeInput, apiBaseUrlInput)
+                            onUpdateBrainUrl(brainUrlInput)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = BlueAirColors.SkyAccent),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("Save URLs", color = BlueAirColors.ObsidianBg, fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            onUpdateServerConfig(serverModeInput, apiBaseUrlInput)
+                            onCheckCloudHealth()
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("Test Cloud")
+                    }
                 }
             }
         }

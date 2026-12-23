@@ -66,7 +66,11 @@ interface ActivityEntry {
   detail: string
 }
 
-const DEFAULT_BRAIN_URL = "ws://127.0.0.1:8765/v1/session"
+const DEFAULT_BRAIN_URL =
+  import.meta.env.VITE_BLUEAIR_WS_URL || "ws://127.0.0.1:8765/v1/session"
+const DEFAULT_API_BASE_URL =
+  import.meta.env.VITE_BLUEAIR_API_URL ||
+  "https://soqgylafkwrrvlvuwbhw.supabase.co/functions/v1/blueair-relay"
 const COOL_AURORA = ["#0b5f8a", "#139fb8", "#2f7cf2", "#5a4cf0", "#3b1fa8"]
 const VOICE_SAMPLE_RATE = 24000
 const MEDIA_HEADER_BYTES = 13
@@ -260,8 +264,21 @@ export default function App() {
   const [driveConsent, setDriveConsent] = React.useState(false)
   const [driveModalOpen, setDriveModalOpen] = React.useState(false)
 
-  // Brain WebSocket state
-  const [brainUrl, setBrainUrl] = React.useState(DEFAULT_BRAIN_URL)
+  // Brain WebSocket & Cloud Relay state
+  const [serverMode, setServerMode] = React.useState<"cloud" | "lan" | "local">(() => {
+    if (typeof window === "undefined") return "cloud"
+    const saved = window.localStorage.getItem("blueair.server_mode")
+    return saved === "local" || saved === "lan" || saved === "cloud" ? saved : "cloud"
+  })
+  const [brainUrl, setBrainUrl] = React.useState(() => {
+    if (typeof window === "undefined") return DEFAULT_BRAIN_URL
+    return window.localStorage.getItem("blueair.brain_url") || DEFAULT_BRAIN_URL
+  })
+  const [apiBaseUrl, setApiBaseUrl] = React.useState(() => {
+    if (typeof window === "undefined") return DEFAULT_API_BASE_URL
+    return window.localStorage.getItem("blueair.api_base_url") || DEFAULT_API_BASE_URL
+  })
+  const [cloudStatus, setCloudStatus] = React.useState<string>("Check Cloud")
   const [wsStatus, setWsStatus] = React.useState<WsStatus>("offline")
   const [sessionId, setSessionId] = React.useState<string | null>(null)
   const [brainInfo, setBrainInfo] = React.useState<string>("Offline Preview")
@@ -402,6 +419,40 @@ export default function App() {
     },
     [nowTs],
   )
+
+  const checkCloudHealth = React.useCallback(async () => {
+    const base = (apiBaseUrl.trim() || DEFAULT_API_BASE_URL).replace(/\/+$/, "")
+    try {
+      window.localStorage.setItem("blueair.api_base_url", base)
+      window.localStorage.setItem("blueair.brain_url", brainUrl.trim() || DEFAULT_BRAIN_URL)
+      window.localStorage.setItem("blueair.server_mode", serverMode)
+    } catch {
+      // ignore storage errors in restricted contexts
+    }
+    setCloudStatus("Checking…")
+    try {
+      const resp = await fetch(`${base}/health`)
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+      const data = (await resp.json()) as { service?: string; version?: string }
+      const label = `${data.service || "blueair-relay"} v${data.version || "0.3.0"}`
+      setCloudStatus(`Online · v${data.version || "0.3.0"}`)
+      appendLog("link", "Cloud Relay Online", `Verified ${base}/health (${label}).`)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
+      setCloudStatus("Offline")
+      appendLog("error", "Cloud Relay Check Failed", `${base}/health: ${msg}`)
+    }
+  }, [apiBaseUrl, appendLog, brainUrl, serverMode])
+
+  React.useEffect(() => {
+    try {
+      window.localStorage.setItem("blueair.brain_url", brainUrl)
+      window.localStorage.setItem("blueair.api_base_url", apiBaseUrl)
+      window.localStorage.setItem("blueair.server_mode", serverMode)
+    } catch {
+      // ignore storage errors
+    }
+  }, [apiBaseUrl, brainUrl, serverMode])
 
   const disconnectBrain = React.useCallback(
     (reason = "Disconnected from Brain WebSocket.") => {
@@ -1050,6 +1101,35 @@ export default function App() {
                 >
                   <Square className="h-3 w-3 fill-current" />
                   STOP
+                </button>
+              </div>
+
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <select
+                  value={serverMode}
+                  onChange={(e) => setServerMode(e.target.value as "cloud" | "lan" | "local")}
+                  aria-label="Server Mode"
+                  className="rounded-xl border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-sky-500"
+                >
+                  <option value="cloud">Cloud</option>
+                  <option value="lan">LAN</option>
+                  <option value="local">Local</option>
+                </select>
+                <input
+                  type="url"
+                  value={apiBaseUrl}
+                  onChange={(e) => setApiBaseUrl(e.target.value)}
+                  placeholder={DEFAULT_API_BASE_URL}
+                  aria-label="Cloud API Relay Base URL"
+                  className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-1.5 font-mono text-xs text-foreground outline-none focus:border-sky-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => void checkCloudHealth()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted/80"
+                >
+                  <Wifi className="h-3.5 w-3.5 text-emerald-400" />
+                  {cloudStatus}
                 </button>
               </div>
 

@@ -3,6 +3,8 @@ package com.blueair.android.audio
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.content.Context
+import android.speech.tts.TextToSpeech
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21,6 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * `bargeIn()` / `stop()` immediately cancels active HTTP streaming, drains queued chunks, and pauses/flushes/stops `AudioTrack`.
  */
 class VoicePlaybackManager(
+    context: Context,
     private val scope: CoroutineScope,
     private val ttsClient: ElevenLabsTtsClient = ElevenLabsTtsClient(),
     private val onSpeakingChanged: (Boolean) -> Unit = {},
@@ -42,6 +45,7 @@ class VoicePlaybackManager(
     private val speaking = AtomicBoolean(false)
     private var ttsJob: Job? = null
     private var drainJob: Job? = null
+    private val localTts = TextToSpeech(context.applicationContext) { }
 
     private val pcmQueue = Channel<QueuedPcm>(
         capacity = QUEUE_CAPACITY,
@@ -74,6 +78,11 @@ class VoicePlaybackManager(
         onError: (String) -> Unit = {},
     ) {
         bargeIn()
+        if (apiKey.isBlank()) {
+            setSpeaking(true)
+            localTts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "blueair-local-${System.nanoTime()}")
+            return
+        }
         val myGen = generation.get()
         ttsJob = scope.launch(Dispatchers.IO) {
             setSpeaking(true)
@@ -90,6 +99,7 @@ class VoicePlaybackManager(
             result.onFailure { err ->
                 if (myGen == generation.get()) {
                     onError(err.message ?: "ElevenLabs TTS failed")
+                    localTts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "blueair-local-${System.nanoTime()}")
                 }
             }
             if (myGen == generation.get() && pcmQueue.isEmpty) {
@@ -131,6 +141,8 @@ class VoicePlaybackManager(
         drainJob?.cancel()
         drainJob = null
         pcmQueue.close()
+        localTts.stop()
+        localTts.shutdown()
         synchronized(trackLock) {
             try {
                 audioTrack?.release()

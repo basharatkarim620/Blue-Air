@@ -1583,6 +1583,10 @@ def build_parser() -> argparse.ArgumentParser:
     link_p.add_argument("--relay", default="", help="optional wss:// relay URL")
     link_p.add_argument("--no-mdns", action="store_true", help="disable mDNS/LAN discovery responder")
     link_p.set_defaults(func=cmd_link)
+    relay_p = sub.add_parser("relay", help="run the hosted WebSocket relay broker for Blue Air Link")
+    relay_p.add_argument("--host", default="0.0.0.0")
+    relay_p.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8780")))
+    relay_p.set_defaults(func=cmd_relay)
     speech = sub.add_parser("speech-model", help="on-device speech-to-text: download, check or remove the model")
     speech.add_argument("action", choices=["install", "status", "remove"])
     speech.add_argument(
@@ -1993,6 +1997,16 @@ def cmd_link(args):
 
     try:
         asyncio.run(_run())
+    except KeyboardInterrupt:
+        return 0
+    return 0
+
+
+def cmd_relay(args):
+    from .cloud.relay import serve_relay
+
+    try:
+        asyncio.run(serve_relay(host=args.host, port=args.port))
     except KeyboardInterrupt:
         return 0
     return 0

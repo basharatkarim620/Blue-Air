@@ -10,10 +10,10 @@ if not exist "%VENV_PY%" (
     where uv >nul 2>&1
     if not errorlevel 1 (
         uv venv .venv || (popd & exit /b 1)
-        uv pip install --python "%VENV_PY%" -e ".[dev]" || (popd & exit /b 1)
+        uv pip install --python "%VENV_PY%" -e ".[dev,voice]" || (popd & exit /b 1)
     ) else (
         python -m venv .venv || (popd & exit /b 1)
-        "%VENV_PY%" -m pip install --disable-pip-version-check -e ".[dev]" || (popd & exit /b 1)
+        "%VENV_PY%" -m pip install --disable-pip-version-check -e ".[dev,voice]" || (popd & exit /b 1)
     )
 )
 

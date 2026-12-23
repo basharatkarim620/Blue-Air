@@ -41,7 +41,7 @@ ELEVENLABS_MODELS: tuple[str, ...] = (
 PLANNER_PRESETS: tuple[str, ...] = (
     "openrouter:anthropic/claude-haiku-5.5",
     "openai:gpt-6-luna",
-    "gemini:gemini-3.5-flash-lite",
+    "gemini:gemini-2.5-flash",
     "anthropic:claude-haiku-5-5",
     "ollama:qwen2.5vl:7b",
     "fake:demo",
@@ -49,7 +49,7 @@ PLANNER_PRESETS: tuple[str, ...] = (
 
 STT_PRESETS: tuple[str, ...] = (
     "openai:gpt-4o-mini-transcribe",
-    "gemini:gemini-3.5-flash-lite",
+    "gemini:gemini-2.5-flash",
     "whisper-local",
     "parakeet:v3",
     "off",
@@ -97,17 +97,52 @@ def generate_pin() -> str:
 
 def detect_lan_ip() -> str:
     """Best-effort local LAN IPv4 address without sending network traffic."""
+    candidates: list[str] = []
+    try:
+        candidates.extend(info[4][0] for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET))
+    except OSError:
+        pass
+    for ip in candidates:
+        if ip.startswith("192.168.") or ip.startswith("10."):
+            return ip
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         sock.connect(("10.255.255.255", 1))
         ip = sock.getsockname()[0]
-        if ip and not ip.startswith("127."):
+        if ip.startswith("192.168.") or ip.startswith("10."):
+            return ip
+        if ip and not ip.startswith(("127.", "172.")):
             return ip
     except OSError:
         pass
     finally:
         sock.close()
-    return "127.0.0.1"
+    return next((ip for ip in candidates if ip.startswith("172.") and not ip.startswith(("172.16.", "172.17.", "172.18.", "172.19.", "172.2", "172.30.", "172.31."))), "127.0.0.1")
+
+
+def _default_provider() -> str:
+    if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
+        return "gemini:gemini-2.5-flash"
+    if os.environ.get("OPENAI_API_KEY"):
+        return "openai:gpt-4o-mini"
+    return "gemini:gemini-2.5-flash"
+
+
+def _default_stt() -> str:
+    if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
+        return "gemini:gemini-2.5-flash"
+    if os.environ.get("OPENAI_API_KEY"):
+        return "openai:gpt-4o-mini-transcribe"
+    return "whisper-local"
+
+
+def gemini_key_status() -> tuple[bool, str]:
+    key = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
+    if not key:
+        return False, "Missing — add a Google AI Studio API key (AIza...)"
+    if key.startswith("AQ."):
+        return False, "Vertex AQ.* key detected — use a Google AI Studio AIza... key"
+    return True, "Configured for this session"
 
 
 def elevenlabs_key_status() -> tuple[bool, str]:
@@ -201,6 +236,18 @@ def validate_relay_url(url: str | None) -> str:
     return cleaned
 
 
+def validate_api_base_url(url: str | None) -> str:
+    from ..cloud.sync import validate_api_base_url as _validate_api
+
+    return _validate_api(url)
+
+
+def validate_brain_ws_url(url: str | None) -> str:
+    from ..cloud.sync import validate_ws_url as _validate_ws
+
+    return _validate_ws(url)
+
+
 @dataclass
 class SettingsState:
     # General & Language
@@ -217,10 +264,16 @@ class SettingsState:
     tts_local_playback: bool = True
 
     # Models & Safety
-    provider: str = "openrouter:anthropic/claude-haiku-5.5"
-    decider: str = "openai:gpt-6-luna"
-    stt: str = "openai:gpt-4o-mini-transcribe"
+    provider: str = field(default_factory=_default_provider)
+    decider: str = field(default_factory=lambda: "openai:gpt-4o-mini" if os.environ.get("OPENAI_API_KEY") else "local")
+    stt: str = field(default_factory=_default_stt)
     confirmations: bool = True
+
+    # Cloud & Multi-Device Server Configuration
+    server_mode: str = "lan"
+    api_base_url: str = "https://soqgylafkwrrvlvuwbhw.supabase.co/functions/v1/blueair-relay"
+    brain_ws_url: str = ""
+    supabase_url: str = "https://soqgylafkwrrvlvuwbhw.supabase.co"
 
     # Blue Air Link
     link_enabled: bool = True
@@ -282,6 +335,10 @@ class SettingsState:
     def validate(self) -> None:
         self.stt_language = validate_language(self.stt_language)
         self.ptt_hotkey = parse_hotkey(self.ptt_hotkey).label
+        if self.server_mode not in {"local", "lan", "cloud"}:
+            self.server_mode = "lan"
+        self.api_base_url = validate_api_base_url(self.api_base_url)
+        self.brain_ws_url = validate_brain_ws_url(self.brain_ws_url)
         self.link_relay_url = validate_relay_url(self.link_relay_url)
         if not 1 <= int(self.link_port) <= 65535:
             raise ValueError(f"invalid link_port {self.link_port!r}")
@@ -307,6 +364,10 @@ def load_settings_state(config_path: Path | None = None) -> SettingsState:
         decider=cfg.decider,
         stt=cfg.stt,
         confirmations=bool(cfg.confirmations),
+        server_mode=str(getattr(cfg, "server_mode", "lan") or "lan"),
+        api_base_url=str(getattr(cfg, "api_base_url", "") or ""),
+        brain_ws_url=str(getattr(cfg, "brain_ws_url", "") or ""),
+        supabase_url=str(getattr(cfg, "supabase_url", "") or ""),
     )
 
     try:
@@ -332,6 +393,14 @@ def load_settings_state(config_path: Path | None = None) -> SettingsState:
                     state.link_clipboard_sync = ui_sec["link_clipboard_sync"]
                 if isinstance(ui_sec.get("link_device_id"), str) and ui_sec["link_device_id"].strip():
                     state.link_device_id = ui_sec["link_device_id"].strip()
+                if isinstance(ui_sec.get("server_mode"), str) and ui_sec["server_mode"] in {"local", "lan", "cloud"}:
+                    state.server_mode = ui_sec["server_mode"]
+                if isinstance(ui_sec.get("api_base_url"), str):
+                    state.api_base_url = validate_api_base_url(ui_sec["api_base_url"])
+                if isinstance(ui_sec.get("brain_ws_url"), str):
+                    state.brain_ws_url = validate_brain_ws_url(ui_sec["brain_ws_url"])
+                if isinstance(ui_sec.get("supabase_url"), str):
+                    state.supabase_url = ui_sec["supabase_url"].strip()
         except Exception:
             pass
     return state
@@ -388,6 +457,10 @@ def save_settings_to_config(state: SettingsState, path: Path | None = None) -> P
         "tts_local_playback": bool(state.tts_local_playback),
     }
     ui_updates: dict[str, Any] = {
+        "server_mode": state.server_mode,
+        "api_base_url": state.api_base_url,
+        "brain_ws_url": state.brain_ws_url,
+        "supabase_url": state.supabase_url,
         "ptt_hotkey": state.ptt_hotkey,
         "link_enabled": bool(state.link_enabled),
         "link_relay_url": state.link_relay_url,
@@ -735,6 +808,19 @@ class SettingsWindow:
         )
         self.status_lbl.configure(text="Session key applied (not saved to disk)", fg=SUCCESS)
 
+    def _apply_session_gemini_key(self) -> None:
+        val = self.gemini_key_var.get().strip()
+        if val.startswith("AQ."):
+            self.gemini_status_lbl.configure(text="Vertex AQ.* key detected — use a Google AI Studio AIza... key", fg=WARNING)
+            return
+        if not val.startswith("AIza"):
+            self.gemini_status_lbl.configure(text="Enter a Google AI Studio key beginning with AIza", fg=WARNING)
+            return
+        os.environ["GEMINI_API_KEY"] = val
+        self.gemini_key_var.set("")
+        self.gemini_status_lbl.configure(text="GEMINI_API_KEY: Configured for this session", fg=SUCCESS)
+        self.status_lbl.configure(text="Gemini session key applied (not saved to disk)", fg=SUCCESS)
+
     def _handle_test_voice(self) -> None:
         self._collect_to_state()
         if self.on_test_voice:
@@ -748,6 +834,14 @@ class SettingsWindow:
         tk.Label(
             tab, text="Planner Provider / Model", fg=TEXT_PRIMARY, bg=BG_SURFACE, font=("Segoe UI", 9, "bold")
         ).pack(anchor="w")
+        key_ok, key_msg = gemini_key_status()
+        self.gemini_status_lbl = tk.Label(tab, text=f"GEMINI_API_KEY: {key_msg}", fg=SUCCESS if key_ok else TEXT_MUTED, bg=BG_SURFACE)
+        self.gemini_status_lbl.pack(anchor="w")
+        self.gemini_key_var = tk.StringVar(value="")
+        tk.Entry(tab, textvariable=self.gemini_key_var, show="•", bg=BG_INPUT, fg=TEXT_PRIMARY,
+                 insertbackground=ACCENT, relief="flat", width=46).pack(anchor="w", pady=(3, 2), ipady=4)
+        tk.Button(tab, text="Use Gemini key for this session", command=self._apply_session_gemini_key,
+                  bg=BG_INPUT, fg=TEXT_PRIMARY, relief="flat").pack(anchor="w", pady=(0, 8))
         self.provider_var = tk.StringVar(value=self.state.provider)
         self.ttk.Combobox(tab, textvariable=self.provider_var, values=list(PLANNER_PRESETS), width=46).pack(
             anchor="w", pady=(3, 10)
@@ -856,10 +950,61 @@ class SettingsWindow:
             justify="left",
         )
         self.uri_lbl.pack(anchor="w")
+        tk.Label(right, text="Advertised PC LAN IP", fg=TEXT_MUTED, bg=BG_SURFACE).pack(anchor="w", pady=(8, 1))
+        self.link_host_var = tk.StringVar(value=self.state.link_host)
+        self.link_host_var.trace_add("write", lambda *_: self._refresh_host_qr())
+        tk.Entry(right, textvariable=self.link_host_var, bg=BG_INPUT, fg=TEXT_PRIMARY,
+                 insertbackground=ACCENT, relief="flat", width=24).pack(anchor="w", ipady=4)
 
         tk.Label(
             tab,
-            text="Optional Remote Relay URL (wss://...)",
+            text="Server Mode (cloud / lan / local) & Cloud API Base URL",
+            fg=TEXT_PRIMARY,
+            bg=BG_SURFACE,
+            font=("Segoe UI", 9),
+        ).pack(anchor="w", pady=(6, 2))
+        mode_row = tk.Frame(tab, bg=BG_SURFACE)
+        mode_row.pack(fill="x", pady=(0, 4))
+        self.server_mode_var = tk.StringVar(value=self.state.server_mode)
+        self.ttk.Combobox(
+            mode_row,
+            textvariable=self.server_mode_var,
+            values=("lan", "cloud", "local"),
+            width=10,
+            state="readonly",
+        ).pack(side="left", padx=(0, 8))
+        self.api_base_var = tk.StringVar(value=self.state.api_base_url)
+        tk.Entry(
+            mode_row,
+            textvariable=self.api_base_var,
+            bg=BG_INPUT,
+            fg=TEXT_PRIMARY,
+            insertbackground=ACCENT,
+            relief="flat",
+            width=40,
+        ).pack(side="left", ipady=4)
+
+        tk.Label(
+            tab,
+            text="Brain WebSocket URL (optional override, e.g. wss://... or ws://127.0.0.1:8765/v1/session)",
+            fg=TEXT_PRIMARY,
+            bg=BG_SURFACE,
+            font=("Segoe UI", 9),
+        ).pack(anchor="w", pady=(4, 2))
+        self.brain_ws_var = tk.StringVar(value=self.state.brain_ws_url)
+        tk.Entry(
+            tab,
+            textvariable=self.brain_ws_var,
+            bg=BG_INPUT,
+            fg=TEXT_PRIMARY,
+            insertbackground=ACCENT,
+            relief="flat",
+            width=54,
+        ).pack(anchor="w", pady=(0, 6), ipady=4)
+
+        tk.Label(
+            tab,
+            text="Optional Remote WebSocket Relay URL (wss://...)",
             fg=TEXT_PRIMARY,
             bg=BG_SURFACE,
             font=("Segoe UI", 9),
@@ -899,6 +1044,10 @@ class SettingsWindow:
         except Exception as exc:
             self.status_lbl.configure(text=f"QR error: {exc}", fg=DANGER)
 
+    def _refresh_host_qr(self) -> None:
+        self.state.link_host = self.link_host_var.get().strip()
+        self.refresh_qr()
+
     def _handle_rotate_pin(self) -> None:
         if self.on_rotate_pin:
             self.state.link_pin = self.on_rotate_pin(self.state)
@@ -924,6 +1073,9 @@ class SettingsWindow:
         self.state.stt = self.stt_var.get().strip()
         self.state.decider = self.decider_var.get().strip()
         self.state.confirmations = bool(self.confirm_var.get())
+        self.state.server_mode = self.server_mode_var.get().strip() or "lan"
+        self.state.api_base_url = self.api_base_var.get().strip()
+        self.state.brain_ws_url = self.brain_ws_var.get().strip()
         self.state.link_enabled = bool(self.link_enabled_var.get())
         self.state.link_relay_url = self.relay_var.get().strip()
         self.state.link_clipboard_sync = bool(self.clipboard_sync_var.get())

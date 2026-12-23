@@ -29,7 +29,7 @@ DEFAULT_SAMPLE_RATE = 24000
 INDIAN_VOICE_PRESETS: dict[str, dict[str, Any]] = {
     "anika": {
         "id": "anika",
-        "voice_id": "ecp3DWciuUyW7BYM7II1",
+        "voice_id": "EXAVITQu4vr4xnSDxMaL",
         "name": "Anika",
         "gender": "female",
         "accent": "Indian",
@@ -38,7 +38,7 @@ INDIAN_VOICE_PRESETS: dict[str, dict[str, Any]] = {
     },
     "arjun": {
         "id": "arjun",
-        "voice_id": "zT03pEAEi0VHKObhgDXy",
+        "voice_id": "pNInz6obpgDQGcFmaJgB",
         "name": "Arjun",
         "gender": "male",
         "accent": "Indian",
@@ -47,7 +47,7 @@ INDIAN_VOICE_PRESETS: dict[str, dict[str, Any]] = {
     },
     "neha": {
         "id": "neha",
-        "voice_id": "1qEiC6qsybMkmnNdVMbK",
+        "voice_id": "21m00Tcm4TlvDq8ikWAM",
         "name": "Neha",
         "gender": "female",
         "accent": "Indian",
@@ -196,7 +196,7 @@ class LocalFallbackTTS:
         sample_rate: int = DEFAULT_SAMPLE_RATE,
         chunk_bytes: int = 1920,
         chunk_delay: float = 0.0,
-        use_sapi: bool = False,
+        use_sapi: bool = sys.platform == "win32",
     ) -> None:
         self.sample_rate = int(sample_rate)
         self.chunk_bytes = max(2, int(chunk_bytes) & ~1)
