@@ -25,7 +25,7 @@ def test_url_validators_enforce_tls_for_remote_hosts() -> None:
     with pytest.raises(ValueError):
         validate_ws_url("ws://relay.example.com/v1/link")
     with pytest.raises(ValueError):
-        validate_api_base_url("https://user:pass@relay.example.com/v1")
+        validate_api_base_url("https://user:pass@example.com/v1")
 
 
 def test_config_and_settings_persist_server_urls_without_secrets(tmp_path, monkeypatch) -> None:
@@ -53,8 +53,7 @@ def test_config_and_settings_persist_server_urls_without_secrets(tmp_path, monke
     assert reloaded.brain_ws_url == "wss://ws.example.com/v1/session"
 
 
-@pytest.mark.asyncio
-async def test_cloud_sync_client_pair_and_relay_roundtrip() -> None:
+def test_cloud_sync_client_pair_and_relay_roundtrip() -> None:
     seen: list[tuple[str, str]] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -87,50 +86,55 @@ async def test_cloud_sync_client_pair_and_relay_roundtrip() -> None:
             )
         return httpx.Response(404, json={"ok": False})
 
-    client = CloudSyncClient(
-        api_base_url="https://api.example.com/relay",
-        transport=httpx.MockTransport(handler),
-    )
-    h = await client.health()
-    assert h["ok"] is True
+    async def _run() -> None:
+        client = CloudSyncClient(
+            api_base_url="https://api.example.com/relay",
+            transport=httpx.MockTransport(handler),
+        )
+        h = await client.health()
+        assert h["ok"] is True
 
-    created = await client.pair_create(device_id="pc-1", device_name="My Windows PC")
-    assert created["room_id"] == "room-1"
+        created = await client.pair_create(device_id="pc-1", device_name="My Windows PC")
+        assert created["room_id"] == "room-1"
 
-    phone_client = CloudSyncClient(
-        api_base_url="https://api.example.com/relay",
-        transport=httpx.MockTransport(handler),
-    )
-    joined = await phone_client.pair_join("123456")
-    assert joined["room_id"] == "room-1"
+        phone_client = CloudSyncClient(
+            api_base_url="https://api.example.com/relay",
+            transport=httpx.MockTransport(handler),
+        )
+        joined = await phone_client.pair_join("123456")
+        assert joined["room_id"] == "room-1"
 
-    pushed = await phone_client.relay_push(
-        room_id="room-1",
-        source_device_id="phone-1",
-        target_device_id="pc-1",
-        event_type="link.command",
-        payload={"text": "open chrome"},
-    )
-    assert pushed["ok"] is True
+        pushed = await phone_client.relay_push(
+            room_id="room-1",
+            source_device_id="phone-1",
+            target_device_id="pc-1",
+            event_type="link.command",
+            payload={"text": "open chrome"},
+        )
+        assert pushed["ok"] is True
 
-    events = await client.relay_pull(room_id="room-1", target_device_id="pc-1")
-    assert len(events) == 1
-    assert events[0]["payload"]["text"] == "open chrome"
-    assert ("GET", "/relay/health") in seen
+        events = await client.relay_pull(room_id="room-1", target_device_id="pc-1")
+        assert len(events) == 1
+        assert events[0]["payload"]["text"] == "open chrome"
+        assert ("GET", "/relay/health") in seen
+
+    asyncio.run(_run())
 
 
-@pytest.mark.asyncio
-async def test_relay_server_brokers_messages_across_devices() -> None:
-    srv = await RelayServer(host="127.0.0.1", port=0).start()
-    try:
-        uri_pc = f"ws://127.0.0.1:{srv.port}/v1/link?room=room42&device_id=pc1"
-        uri_phone = f"ws://127.0.0.1:{srv.port}/v1/link?room=room42&device_id=phone1"
-        async with websockets.connect(uri_pc) as pc_ws, websockets.connect(uri_phone) as phone_ws:
-            await phone_ws.send(json.dumps({"type": "link.command", "text": "open calculator"}))
-            async with asyncio.timeout(3.0):
-                raw = await pc_ws.recv()
-            msg = json.loads(raw)
-            assert msg["type"] == "link.command"
-            assert msg["text"] == "open calculator"
-    finally:
-        await srv.stop()
+def test_relay_server_brokers_messages_across_devices() -> None:
+    async def _run() -> None:
+        srv = await RelayServer(host="127.0.0.1", port=0).start()
+        try:
+            uri_pc = f"ws://127.0.0.1:{srv.port}/v1/link?room=room42&device_id=pc1"
+            uri_phone = f"ws://127.0.0.1:{srv.port}/v1/link?room=room42&device_id=phone1"
+            async with websockets.connect(uri_pc) as pc_ws, websockets.connect(uri_phone) as phone_ws:
+                await phone_ws.send(json.dumps({"type": "link.command", "text": "open calculator"}))
+                async with asyncio.timeout(3.0):
+                    raw = await pc_ws.recv()
+                msg = json.loads(raw)
+                assert msg["type"] == "link.command"
+                assert msg["text"] == "open calculator"
+        finally:
+            await srv.stop()
+
+    asyncio.run(_run())
